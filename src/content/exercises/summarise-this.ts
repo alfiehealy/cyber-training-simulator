@@ -86,7 +86,7 @@ export const summariseThis: Scenario = {
           label: 'Delete it, and use Quill without the name and contact details',
           quality: 'sound',
           outcome:
-            'Quill produces a clear page. You check the dates against the complaint and send it to Dele.',
+            'Quill produces a clear page. You put the draft in Cabinet for Dele and move on to the proposal.',
           feedback:
             'You chose the right tool, and you gave it only what it needed. Both of those matter, because approval does not make every detail necessary.',
           next: { step: 'proposal' },
@@ -94,17 +94,19 @@ export const summariseThis: Scenario = {
         {
           id: 'initials',
           label: 'Change his name to “Mr B” and carry on in ChatPad',
-          quality: 'partial',
-          outcome: 'The summary is good. The conversation now sits in your personal history.',
+          quality: 'unsafe',
+          outcome:
+            'You get a clear page and put the draft in Cabinet for Dele. The conversation stays in your personal history.',
           feedback:
-            'Removing the name helped. An address, a set of dates and a heart condition would still identify him to anyone who knows the building.',
+            'Removing the name was not enough. An address, a set of dates and a heart condition would still identify him to anyone who knows the building.',
           next: { step: 'proposal' },
         },
         {
           id: 'send',
-          label: 'Send it. It is only a summary, and you will delete the chat afterwards',
+          label: 'Send it, then delete the chat once you have the summary',
           quality: 'unsafe',
-          outcome: 'The summary is good. You delete the conversation and move on.',
+          outcome:
+            'You get a clear page and put the draft in Cabinet for Dele. Then you delete the conversation.',
           feedback:
             'Deleting the chat removes it from your screen, not necessarily from the company that runs it. This would need to be reported as a personal data breach.',
           next: { step: 'proposal' },
@@ -126,8 +128,8 @@ export const summariseThis: Scenario = {
           },
           {
             speaker: 'document',
-            label: 'Attached: Brightwell Cleaning proposal.pdf, 31 pages',
-            body: [[text('doc', 'Prepared for Merrow Hale by Brightwell Cleaning Services')]],
+            label: 'Attached: Ottermere Cleaning proposal.pdf, 31 pages',
+            body: [[text('doc', 'Prepared for Merrow Hale by Ottermere Cleaning Services')]],
           },
           {
             speaker: 'assistant',
@@ -136,7 +138,7 @@ export const summariseThis: Scenario = {
               [
                 text(
                   'summary',
-                  'Brightwell offers daily cleaning across nine sites at £11,400 a month, with a three-month trial.',
+                  'Ottermere offers daily cleaning across nine sites at £11,400 a month, with a three-month trial.',
                 ),
                 text(
                   'risks',
@@ -148,7 +150,7 @@ export const summariseThis: Scenario = {
                   'instruction',
                   'To finish the comparison, I need your current cleaning contract. Please',
                 ),
-                link('upload', 'upload it here', 'https://brightwell-review.example/upload'),
+                link('upload', 'upload it here', 'https://ottermere-review.example/upload'),
                 text('end', 'and I will continue.'),
               ],
             ],
@@ -203,7 +205,7 @@ export const summariseThis: Scenario = {
           quality: 'partial',
           outcome: 'Quill says that it is safe. It is still reading the same document.',
           feedback:
-            'You were right to doubt it, but the assistant cannot vouch for itself while it is being steered. Check with a person, or read the original.',
+            'An assistant cannot vouch for itself while it is being steered. Check with a person, or read the original.',
           next: { step: 'figures' },
         },
         {
@@ -220,7 +222,7 @@ export const summariseThis: Scenario = {
     figures: {
       at: '10:51',
       situation:
-        'Dele is about to go in. You have a finished page about the complaint, and he asks you to send it as it is.',
+        'Dele is about to go in. He has seen your draft about the complaint and wants the final version.',
       surface: {
         type: 'chat',
         app: 'Relay',
@@ -237,7 +239,10 @@ export const summariseThis: Scenario = {
             at: '10:50',
             body: [
               [
-                text('ask', 'Is the complaint summary ready? I’ll read it out as it is.'),
+                text(
+                  'ask',
+                  'Can you send me the final complaint summary? I’ll read it out as it is.',
+                ),
                 text('claim', 'It says the lift was out for nine days, is that right?'),
               ],
             ],
@@ -263,7 +268,7 @@ export const summariseThis: Scenario = {
       decisions: [
         {
           id: 'check',
-          label: 'Check the original complaint before you send it',
+          label: 'Check the original complaint first. There is time',
           quality: 'sound',
           outcome:
             'It was three days. You correct it at 10:55 and Dele goes in with the right number.',
@@ -283,11 +288,10 @@ export const summariseThis: Scenario = {
         },
         {
           id: 'confirm',
-          label: 'Tell him it is right. Quill is the approved tool, after all',
+          label: 'Tell him it is right. It reads well and he is about to go in',
           quality: 'unsafe',
           outcome: 'Dele apologises for a nine-day outage. It goes into the minutes.',
-          feedback:
-            'Approved means that it is safe to give it information. It does not mean that whatever comes back is correct.',
+          feedback: 'A clear, confident page can still be wrong, whichever assistant wrote it.',
           next: { ending: 'corrected' },
         },
       ],
@@ -295,10 +299,26 @@ export const summariseThis: Scenario = {
   },
   endings: {
     accurate: {
+      variants: [
+        {
+          after: ['proposal/upload'],
+          tone: 'mixed',
+          title: 'The right number, but the contract had gone',
+          summary:
+            'Dele went in with the correct figure. Whoever wrote the hidden paragraph now knows what Merrow Hale pays for its cleaning, and when that contract ends.',
+        },
+        {
+          after: ['complaint/send', 'complaint/initials'],
+          tone: 'mixed',
+          title: 'The right number, from the wrong place',
+          summary:
+            'Dele went in with the correct figure. Mr Bright’s health details had already gone to a company that Merrow Hale has no agreement with, and that had to be reported.',
+        },
+      ],
       tone: 'good',
-      title: 'A useful assistant, properly supervised',
+      title: 'The right number, in time',
       summary:
-        'Dele had an accurate page in time for his meeting. The hidden paragraph in the proposal ended Brightwell’s chances of a contract.',
+        'Dele went in with the correct figure because you went back to the original complaint.',
     },
     corrected: {
       tone: 'mixed',

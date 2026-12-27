@@ -65,10 +65,16 @@ describe('a scenario', () => {
     expect(orders.size).toBe(2);
   });
 
-  it('cannot be resumed once one of its steps has been removed', () => {
-    const session = { ...begin(), route: ['first', 'gone'], current: 'gone' };
+  it('cannot be resumed once a step or a decision in it has been removed', () => {
+    const decided = decide(begin(), { decision: 'click', confidence: 'fairly' });
     expect(canResume(scenario, begin())).toBe(true);
-    expect(canResume(scenario, session)).toBe(false);
+    expect(canResume(scenario, decided)).toBe(true);
+
+    expect(canResume(scenario, { ...begin(), route: ['first', 'gone'], current: 'gone' })).toBe(
+      false,
+    );
+    expect(canResume(scenario, decide(begin(), { decision: 'renamed' }))).toBe(false);
+    expect(canResume(scenario, { ...begin(), current: 'second' })).toBe(false);
   });
 });
 
@@ -83,6 +89,12 @@ describe('an inbox', () => {
       expect(new Set(route).size).toBe(4);
     }
     expect(new Set(draws.map((route) => [...route].sort().join())).size).toBeGreaterThan(1);
+  });
+
+  it('shows what was drawn in the order the inbox lists it', () => {
+    const listed = inbox.messages.map((message) => message.id);
+    const { route } = open();
+    expect(route).toEqual(listed.filter((id) => route.includes(id)));
   });
 
   it('only opens messages that were drawn', () => {

@@ -1,9 +1,9 @@
 import { text } from '../build';
 import { toLearner } from '../organisation';
-import type { Scenario, Step } from '../types';
+import type { Scenario, Segment, Step } from '../types';
 
 /** The same slip is waiting whether the learner trimmed the file or not, but it ends differently. */
-function addressStep(correctedEnding: string): Step {
+function addressStep(file: Segment, correctedEnding: string): Step {
   return {
     at: '15:20',
     situation: 'You type “Sam” and your mail app fills in the rest. The draft is ready to go.',
@@ -19,7 +19,7 @@ function addressStep(correctedEnding: string): Step {
         [text('body', 'Here is the Albion Court contact list for the survey, as requested.')],
         [text('close', 'Let me know if anything is missing. Thanks, Jordan')],
       ],
-      attachments: [text('file', 'Albion Court contacts', 'Tenant details for 412 people')],
+      attachments: [file],
     },
     signals: [
       {
@@ -39,7 +39,7 @@ function addressStep(correctedEnding: string): Step {
         decisive: true,
       },
     ],
-    question: 'Everything is attached. What do you do?',
+    question: 'Everything is ready to go. What do you do?',
     decisions: [
       {
         id: 'correct',
@@ -53,7 +53,7 @@ function addressStep(correctedEnding: string): Step {
       },
       {
         id: 'send',
-        label: 'Send it. You have been going back and forth with Sam all week',
+        label: 'Send it now, so that Sam has it before the end of the day',
         quality: 'unsafe',
         outcome:
           'It sends. Ten minutes later a reply arrives: “I think this was meant for somebody else?”',
@@ -162,7 +162,7 @@ export const customerExport: Scenario = {
       decisions: [
         {
           id: 'minimise',
-          label: 'Share a new file through Cabinet with just three columns',
+          label: 'Share three columns in a new Cabinet file. Sam asked for nothing else',
           quality: 'sound',
           outcome: 'The new file has three columns and one sheet. You start the message to Sam.',
           feedback:
@@ -180,7 +180,7 @@ export const customerExport: Scenario = {
         },
         {
           id: 'asis',
-          label: 'Send the export. The agreement with Fieldnote covers tenant data',
+          label: 'Send the export under the agreement you have with Fieldnote',
           quality: 'unsafe',
           outcome: 'You attach the full export and start the message to Sam.',
           feedback:
@@ -189,12 +189,17 @@ export const customerExport: Scenario = {
         },
       ],
     },
-    address: addressStep('shared-well'),
-    'address-full': addressStep('overshared'),
+    address: addressStep(
+      text('file', 'Albion Court contacts (Cabinet link)', 'Three columns, 412 people'),
+      'shared-well',
+    ),
+    'address-full': addressStep(
+      text('file', 'albion-court-export.xlsx', 'Every column and both sheets, 412 people'),
+      'overshared',
+    ),
     misdirected: {
       at: '15:34',
-      situation:
-        'The details of 412 tenants are in the inbox of someone who runs a catering company.',
+      situation: 'Somebody who runs a catering company now has the details of 412 tenants.',
       surface: {
         type: 'email',
         from: text('from', 'Sam Oakley', 'sam.oakley@fieldandnote-catering.example'),
@@ -205,7 +210,7 @@ export const customerExport: Scenario = {
           [text('greeting', 'Hi Jordan,')],
           [
             text('wrong', 'I think this was meant for somebody else?'),
-            text('opened', 'I opened it before I realised, sorry.'),
+            text('opened', 'It says it is a tenant contact list, so I have stopped there.'),
           ],
           [text('close', 'Shall I just delete it? Sam')],
         ],
@@ -215,8 +220,8 @@ export const customerExport: Scenario = {
           segment: 'opened',
           kind: 'warning',
           cue: 'exposure',
-          title: 'The file has been seen',
-          why: 'That makes this a personal data breach, even though everybody involved has behaved well.',
+          title: 'The wrong person has it',
+          why: 'It counts as a personal data breach once it reaches the wrong person, even though everybody involved has behaved well.',
         },
         {
           segment: 'wrong',
@@ -233,9 +238,9 @@ export const customerExport: Scenario = {
           label: 'Ring Siân, the data protection officer, before you reply to Sam',
           quality: 'sound',
           outcome:
-            'Siân tells you what to ask Sam for, records what happened and decides whether the regulator needs to be told.',
+            'Siân tells you what to ask Sam for, records what happened and advises whether the regulator needs to be told.',
           feedback:
-            'The organisation may have only 72 hours to notify the regulator, counted from when it becomes aware. Siân needs those hours more than you need a tidy explanation.',
+            'The organisation may have only 72 hours to notify the regulator, counted from when it becomes aware. Siân needs those hours more than you need a tidy explanation. If you shared a link, switch it off as well.',
           next: { ending: 'reported' },
         },
         {
@@ -250,12 +255,12 @@ export const customerExport: Scenario = {
         },
         {
           id: 'recall',
-          label: 'Use “Recall message” and hope that it works',
-          quality: 'unsafe',
+          label: 'Use “Recall message” and wait to see whether it works',
+          quality: 'partial',
           outcome:
             'Sam gets a second email saying that you would like to recall the first. The file is still there.',
           feedback:
-            'Recall rarely works outside your own organisation, and Sam has already opened it. It also leaves nobody aware that anything has happened.',
+            'Trying a recall is reasonable, but it rarely works outside your own organisation, and nobody else knows what has happened. Do it while you are ringing Siân.',
           next: { ending: 'unrecorded' },
         },
       ],

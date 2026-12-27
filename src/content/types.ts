@@ -169,10 +169,18 @@ export interface Step {
   decisions: Decision[];
 }
 
-export interface Ending {
+interface Outcome {
   tone: 'good' | 'mixed' | 'bad';
   title: string;
   summary: string;
+}
+
+export interface Ending extends Outcome {
+  /**
+   * The same ending as told to somebody who made one of these decisions on the way, each written
+   * as `step/decision`. The first match is used.
+   */
+  variants?: (Outcome & { after: string[] })[];
 }
 
 interface ExerciseBase {

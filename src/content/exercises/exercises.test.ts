@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Scenario, Signal, Surface } from '../types';
+import { gradeAttempt } from '../../engine/grading';
+import { startSession } from '../../engine/session';
 import { segments } from '../segments';
 import { exercises } from './index';
 
+const startedAt = '2026-03-01T09:00:00.000Z';
 const scenarios = exercises.filter((exercise) => exercise.kind === 'scenario');
 const inboxes = exercises.filter((exercise) => exercise.kind === 'inbox');
 
@@ -16,13 +19,37 @@ function expectSignalsToResolve(surface: Surface, signals: Signal[], where: stri
   expect(new Set(targets).size, `${where} has two signals on one segment`).toBe(targets.length);
 }
 
-function paths(scenario: Scenario, from = scenario.start, seen: string[] = []): string[][] {
-  expect(seen, `${scenario.id} loops back to ${from}`).not.toContain(from);
+interface Path {
+  steps: string[];
+  decisions: string[];
+  ending: string;
+}
+
+/** Every way through a scenario. */
+function paths(scenario: Scenario, from = scenario.start, before: Path['steps'] = []): Path[] {
+  expect(before, `${scenario.id} loops back to ${from}`).not.toContain(from);
   const step = scenario.steps[from];
   if (!step) throw new Error(`${scenario.id} leads to a missing step "${from}"`);
-  return step.decisions.flatMap(({ next }) =>
-    'ending' in next ? [[...seen, from, next.ending]] : paths(scenario, next.step, [...seen, from]),
-  );
+  return step.decisions.flatMap(({ id, next }) => {
+    const rest: Path[] =
+      'ending' in next
+        ? [{ steps: [], decisions: [], ending: next.ending }]
+        : paths(scenario, next.step, [...before, from]);
+    return rest.map((path) => ({
+      steps: [from, ...path.steps],
+      decisions: [id, ...path.decisions],
+      ending: path.ending,
+    }));
+  });
+}
+
+function play(scenario: Scenario, { steps, decisions }: Path) {
+  return gradeAttempt(scenario, {
+    ...startSession(scenario, 'played', startedAt),
+    completedAt: startedAt,
+    route: steps,
+    answers: Object.fromEntries(steps.map((step, i) => [step, { decision: decisions[i]! }])),
+  })!;
 }
 
 it('gives every exercise a unique id', () => {
@@ -34,9 +61,26 @@ describe.each(scenarios.map((scenario) => [scenario.id, scenario] as const))(
   '%s',
   (_, scenario) => {
     it('can always be finished, and has no unused steps or endings', () => {
-      const visited = new Set(paths(scenario).flat());
+      const visited = new Set(paths(scenario).flatMap(({ steps, ending }) => [...steps, ending]));
       const written = [...Object.keys(scenario.steps), ...Object.keys(scenario.endings)];
       expect([...visited].sort()).toEqual(written.sort());
+    });
+
+    it('never tells somebody who made an unsafe decision that it all went well', () => {
+      for (const path of paths(scenario)) {
+        const { overall, ending } = play(scenario, path);
+        const route = path.steps.map((step, i) => `${step}/${path.decisions[i]}`).join(', ');
+        if (overall === 'unsafe') expect(ending.tone, route).not.toBe('good');
+      }
+    });
+
+    it('uses every version of its endings', () => {
+      const told = new Set(paths(scenario).map((path) => play(scenario, path).ending.title));
+      const written = Object.values(scenario.endings).flatMap((ending) => [
+        ending.title,
+        ...(ending.variants ?? []).map((variant) => variant.title),
+      ]);
+      expect([...told].sort()).toEqual(written.sort());
     });
 
     it('points every signal at something on screen', () => {
@@ -68,6 +112,27 @@ describe.each(inboxes.map((inbox) => [inbox.id, inbox] as const))('%s', (_, inbo
     expect(inbox.messages.length - genuine).toBeGreaterThan(inbox.draw.suspicious);
   });
 
+  it('lists messages newest first', () => {
+    const minutes = inbox.messages.map(({ surface }) => {
+      const [, day, hours, mins] = /^(\w+) (\d\d):(\d\d)$/.exec(surface.sentAt.text)!;
+      return (day === 'Monday' ? 1440 : 0) + Number(hours) * 60 + Number(mins);
+    });
+    expect(minutes).toEqual([...minutes].sort((a, b) => b - a));
+  });
+
+  it('does not let the place of a message in the list give the answer away', () => {
+    const draws = Array.from({ length: 300 }, (_, i) =>
+      startSession(inbox, `draw-${i}`, startedAt).route.map(
+        (id) => inbox.messages.find((message) => message.id === id)!.genuine,
+      ),
+    );
+    for (let place = 0; place < draws[0]!.length; place++) {
+      const share = draws.filter((draw) => draw[place]).length / draws.length;
+      expect(share, `place ${place + 1}`).toBeGreaterThan(0.2);
+      expect(share, `place ${place + 1}`).toBeLessThan(0.8);
+    }
+  });
+
   it('marks warnings only on messages that are not genuine', () => {
     for (const message of inbox.messages) {
       const warned = message.signals.some((signal) => signal.kind === 'warning');
@@ -86,6 +151,17 @@ it('does not let the length of an option give the answer away', () => {
   // With three or so options, chance alone would give about a third.
   expect(share).toBeGreaterThan(0.2);
   expect(share).toBeLessThan(0.4);
+});
+
+it('does not explain itself more in the wrong options than in the sound ones', () => {
+  const decisions = scenarios.flatMap((scenario) =>
+    Object.values(scenario.steps).flatMap((step) => step.decisions),
+  );
+  const explained = (sound: boolean) => {
+    const group = decisions.filter(({ quality }) => (quality === 'sound') === sound);
+    return group.filter(({ label }) => /[.?!] /.test(label)).length / group.length;
+  };
+  expect(Math.abs(explained(true) - explained(false))).toBeLessThan(0.08);
 });
 
 it('uses only reserved domains and phone numbers', () => {

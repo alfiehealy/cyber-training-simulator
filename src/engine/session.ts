@@ -29,6 +29,7 @@ export interface Attempt extends Session {
   completedAt: string;
 }
 
+/** A different mix each time, in the order the messages are listed. */
 function drawMessages(inbox: Inbox, seed: string): string[] {
   const pick = (genuine: boolean, count: number) =>
     shuffle(
@@ -36,10 +37,8 @@ function drawMessages(inbox: Inbox, seed: string): string[] {
       `${seed}:${genuine}`,
     ).slice(0, count);
 
-  return shuffle(
-    [...pick(true, inbox.draw.genuine), ...pick(false, inbox.draw.suspicious)],
-    seed,
-  ).map((message) => message.id);
+  const drawn = [...pick(true, inbox.draw.genuine), ...pick(false, inbox.draw.suspicious)];
+  return inbox.messages.filter((message) => drawn.includes(message)).map(({ id }) => id);
 }
 
 export function startSession(exercise: Exercise, id: string, startedAt: string): Session {
@@ -93,17 +92,34 @@ export function openMessage(session: Session, messageId: string): Session {
   return session.route.includes(messageId) ? { ...session, current: messageId } : session;
 }
 
+export function findStep(scenario: Scenario, id: string): Step | undefined {
+  return Object.hasOwn(scenario.steps, id) ? scenario.steps[id] : undefined;
+}
+
 /** A saved session can outlive an edit to the exercise it belongs to. */
 export function canResume(exercise: Exercise, session: Session): boolean {
-  const known =
-    exercise.kind === 'inbox'
-      ? exercise.messages.map((message) => message.id)
-      : Object.keys(exercise.steps);
-  return [...session.route, session.current].every((id) => known.includes(id));
+  const stillThere = (id: string) => {
+    const answer = session.answers[id];
+    if (exercise.kind === 'inbox') {
+      const known = exercise.messages.some((message) => message.id === id);
+      return known && (!answer || isTriage(answer.decision));
+    }
+    const step = findStep(exercise, id);
+    return step !== undefined && (!answer || chosenDecision(step, answer) !== undefined);
+  };
+  return session.route.includes(session.current) && session.route.every(stillThere);
+}
+
+export function unfinishedSession(
+  exercise: Exercise,
+  sessions: Record<string, Session>,
+): Session | undefined {
+  const session = sessions[exercise.id];
+  return session && canResume(exercise, session) ? session : undefined;
 }
 
 export function currentStep(scenario: Scenario, session: Session): Step {
-  const step = scenario.steps[session.current];
+  const step = findStep(scenario, session.current);
   if (!step) throw new Error(`${scenario.id} has no step "${session.current}"`);
   return step;
 }

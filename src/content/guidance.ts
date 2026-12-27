@@ -1,6 +1,6 @@
 import type { TopicId } from './topics';
 
-export interface Reference {
+interface Reference {
   title: string;
   publisher: string;
   url: string;
@@ -37,7 +37,7 @@ export const guidance: Record<TopicId, { habits: string[]; references: Reference
   messages: {
     habits: [
       'Open the sender’s full address. The display name can say anything.',
-      'Read a web address from the right: the last two parts before the first single slash tell you whose site it is.',
+      'Read a web address backwards from the first single slash. The name just before .com, .co.uk or .gov.uk tells you whose site it is.',
       'Treat QR codes and calendar invitations as links.',
       'Report anything suspicious instead of deleting it.',
     ],
@@ -65,13 +65,14 @@ export const guidance: Record<TopicId, { habits: string[]; references: Reference
       {
         title: 'Call 159 to reach your bank safely',
         publisher: 'Stop Scams UK',
-        url: 'https://stopscamsuk.org.uk/159',
+        url: 'https://stopscamsuk.org.uk/our-programmes/159-phone-number/',
       },
     ],
   },
   access: {
     habits: [
-      'Use a different password for every account and let a password manager remember them.',
+      'Use a passkey wherever an account offers one.',
+      'Everywhere else, keep a different password for each account in a password manager, and turn on two-step verification.',
       'If you have to memorise one, use three random words.',
       'Only approve a sign-in that you have just started yourself.',
       'Read what an app is asking for before you accept it.',
@@ -94,7 +95,7 @@ export const guidance: Record<TopicId, { habits: string[]; references: Reference
     references: [
       {
         title: 'Personal data breaches: a guide',
-        publisher: 'Information Commissioner’s Office',
+        publisher: 'Information Commission (ICO)',
         url: 'https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/',
       },
     ],
@@ -108,9 +109,9 @@ export const guidance: Record<TopicId, { habits: string[]; references: Reference
     ],
     references: [
       {
-        title: 'Security advice for organisations and their staff',
-        publisher: 'National Protective Security Authority',
-        url: 'https://www.npsa.gov.uk/',
+        title: 'Access control: who comes in, and how',
+        publisher: 'ProtectUK, National Counter Terrorism Security Office',
+        url: 'https://www.protectuk.police.uk/advice-and-guidance/risk/access-control',
       },
     ],
   },

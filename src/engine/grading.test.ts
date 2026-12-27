@@ -44,7 +44,7 @@ describe('grading a scenario', () => {
     expect(made.moments[0]!.checksMade).toHaveLength(1);
   });
 
-  it('does not present a good ending as a clean result after an unsafe decision', () => {
+  it('tells an ending differently to somebody who took a worse route to it', () => {
     const recovered = gradeAttempt(
       scenario,
       attempt({
@@ -52,8 +52,11 @@ describe('grading a scenario', () => {
         answers: { first: { decision: 'click' }, second: { decision: 'tell' } },
       }),
     )!;
-    expect(recovered).toMatchObject({ overall: 'unsafe', ending: { tone: 'mixed' } });
-    expect(gradeAttempt(scenario, attempt())!.ending.tone).toBe('good');
+    expect(recovered.ending).toMatchObject({ tone: 'mixed', title: 'Contained late' });
+    expect(gradeAttempt(scenario, attempt())!.ending).toMatchObject({
+      tone: 'good',
+      title: 'Contained',
+    });
   });
 
   it('treats a step without warning signs as genuine', () => {
@@ -70,6 +73,7 @@ describe('grading a scenario', () => {
 
   it('gives up on an attempt that no longer matches the exercise', () => {
     expect(gradeAttempt(scenario, attempt({ route: ['gone'] }))).toBeUndefined();
+    expect(gradeAttempt(scenario, attempt({ route: ['constructor'] }))).toBeUndefined();
     expect(gradeAttempt(scenario, attempt({ answers: {} }))).toBeUndefined();
     expect(
       gradeAttempt(scenario, attempt({ answers: { first: { decision: 'gone' } } })),
@@ -102,9 +106,14 @@ describe('grading an inbox', () => {
     expect(two.ending.title).toMatch(/^2 suspicious messages/);
   });
 
-  it('is mixed when genuine work was held up by reporting everything', () => {
-    const result = triage({ g1: 'report', g2: 'report', s1: 'report', s2: 'report' });
-    expect(result.ending.tone).toBe('mixed');
-    expect(result.moments[0]!.better).toBe('Treat as genuine');
+  it('is mixed when any genuine message was held up, and says how many', () => {
+    const all = triage({ g1: 'report', g2: 'report', s1: 'report', s2: 'report' });
+    expect(all.ending).toMatchObject({ tone: 'mixed' });
+    expect(all.ending.title).toMatch(/2 genuine messages were held up/);
+    expect(all.moments[0]!.better).toBe('Treat as genuine');
+
+    const one = triage({ g1: 'report', g2: 'act', s1: 'report', s2: 'report' });
+    expect(one.ending.tone).toBe('mixed');
+    expect(one.ending.title).toMatch(/one genuine message was held up/);
   });
 });

@@ -33,6 +33,10 @@ export interface Insights {
   byConfidence: Record<Confidence, Tally>;
 }
 
+/**
+ * Newest first. The order they were finished in is used rather than their dates, because a device
+ * clock that was once wrong would otherwise put the wrong result on top for good.
+ */
 export function gradeAll(exercises: Exercise[], attempts: Attempt[]): GradedAttempt[] {
   return attempts
     .flatMap((attempt) => {
@@ -40,7 +44,7 @@ export function gradeAll(exercises: Exercise[], attempts: Attempt[]): GradedAtte
       const result = exercise && gradeAttempt(exercise, attempt);
       return exercise && result ? [{ attempt, exercise, result }] : [];
     })
-    .sort((a, b) => b.attempt.completedAt.localeCompare(a.attempt.completedAt));
+    .reverse();
 }
 
 const empty = (): Tally => ({ hit: 0, of: 0 });

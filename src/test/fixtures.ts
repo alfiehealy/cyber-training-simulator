@@ -89,7 +89,19 @@ export const scenario: Scenario = {
     },
   },
   endings: {
-    good: { tone: 'good', title: 'Contained', summary: 'No harm done.' },
+    good: {
+      tone: 'good',
+      title: 'Contained',
+      summary: 'No harm done.',
+      variants: [
+        {
+          after: ['first/click'],
+          tone: 'mixed',
+          title: 'Contained late',
+          summary: 'Just in time.',
+        },
+      ],
+    },
     bad: { tone: 'bad', title: 'Spread', summary: 'It got out.' },
   },
 };

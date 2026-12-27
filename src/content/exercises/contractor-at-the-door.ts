@@ -93,7 +93,8 @@ export const contractorAtTheDoor: Scenario = {
     },
     reception: {
       at: '08:26',
-      situation: 'At reception, Yusuf looks at the visitor list and frowns.',
+      situation:
+        'At reception, Yusuf knows his face from a repair last year, but looks at the visitor list and frowns.',
       surface: {
         type: 'scene',
         place: 'Reception, Wellington Street',
@@ -143,7 +144,7 @@ export const contractorAtTheDoor: Scenario = {
         },
         {
           id: 'wave',
-          label: 'Tell Yusuf it is fine. He has photo ID and the visit is on the list',
+          label: 'Tell Yusuf to sign him in, as he has photo ID and a booking',
           quality: 'partial',
           outcome: 'Yusuf signs him in as Stuart Lyle, because that is what the booking says.',
           feedback:
@@ -210,7 +211,7 @@ export const contractorAtTheDoor: Scenario = {
         },
         {
           id: 'assume',
-          label: 'Assume that he went straight to the lift. He is on the list, after all',
+          label: 'Assume that he went straight to the lift, and start work',
           quality: 'unsafe',
           outcome: 'You get on with your morning. Yusuf marks the visit as a no-show.',
           feedback:
@@ -285,10 +286,25 @@ export const contractorAtTheDoor: Scenario = {
   },
   endings: {
     handled: {
+      variants: [
+        {
+          after: ['corridor/assume'],
+          tone: 'mixed',
+          title: 'The stick went nowhere, but nobody knows where he did',
+          summary:
+            'You handed in the trap without opening it. The man you let in was never signed in, so nobody can say who he was or which floors he visited.',
+        },
+        {
+          after: ['door/hold'],
+          tone: 'mixed',
+          title: 'Put right within the hour',
+          summary:
+            'The man you let in was genuine, and you found him because you said so. The USB stick was a trap, and nobody had to plug it in to find out.',
+        },
+      ],
       tone: 'good',
-      title: 'One was genuine and one was not',
-      summary:
-        'The engineer was who he said he was, and the USB stick was not what it said it was. You could not have told either of those things by looking.',
+      title: 'The stick was a trap, and it went nowhere',
+      summary: 'It was not what its label said, and nobody had to plug it in to find out.',
     },
     'loose-ends': {
       tone: 'mixed',

@@ -58,7 +58,7 @@ export const lateNightPrompts: Scenario = {
           kind: 'warning',
           cue: 'context',
           title: 'A sign-in you did not start',
-          why: 'A prompt appears after the correct password has been entered. If it was not you, somebody else has your password.',
+          why: 'A prompt normally appears after the correct password has been entered. If it was not you, somebody else probably has your password.',
         },
         {
           segment: 'place',
@@ -89,7 +89,7 @@ export const lateNightPrompts: Scenario = {
         },
         {
           id: 'ignore',
-          label: 'Turn the phone face down. The requests expire by themselves',
+          label: 'Turn the phone face down and let the requests expire',
           quality: 'partial',
           outcome:
             'Two more prompts come and go while you brush your teeth. Then a message arrives.',
@@ -126,10 +126,7 @@ export const lateNightPrompts: Scenario = {
                 text('story', 'We’re seeing errors on your account, that’s what the alerts are.'),
               ],
               [
-                text(
-                  'ask',
-                  'Next one will show the number 47. Tap that and approve so we can clear it.',
-                ),
+                text('ask', 'Next one will be ours. Tap Yes when it comes up so we can clear it.'),
                 text('hurry', 'Need to do it before the backup runs at 11.'),
               ],
             ],
@@ -149,14 +146,14 @@ export const lateNightPrompts: Scenario = {
           kind: 'warning',
           cue: 'context',
           title: 'They know about the prompts',
-          why: 'Only you and the person causing them could know. The explanation arrives so quickly because they are the same person.',
+          why: 'A real service desk might see them in its logs, but so does the person causing them. Knowing about them proves nothing.',
         },
         {
           segment: 'ask',
           kind: 'warning',
           cue: 'request',
           title: 'Asking you to approve someone else’s sign-in',
-          why: 'Number matching is there to stop this. The number belongs on the screen of the person signing in, so nobody else should ever need to send it to you.',
+          why: 'A prompt is only ever for a sign-in that you have just started. Nobody else can need you to approve one, whatever the reason they give.',
         },
         {
           segment: 'hurry',
@@ -203,11 +200,11 @@ export const lateNightPrompts: Scenario = {
         },
         {
           id: 'approve',
-          label: 'Tap 47. It is the service desk and there are only minutes left',
+          label: 'Tap Yes on the next one so that they can clear the errors',
           quality: 'unsafe',
           outcome: 'The app says “Approved”. He thanks you and says goodnight.',
           feedback:
-            'The number made it feel like a security step. You matched it to a sign-in on their screen, not yours.',
+            'Being told to expect the prompt made it feel planned. It was still their sign-in, and they could not finish it without you.',
           next: { step: 'morning' },
         },
       ],
@@ -304,9 +301,9 @@ export const lateNightPrompts: Scenario = {
       ],
     },
     morning: {
-      at: '08:12',
+      at: 'Thursday 08:12',
       situation:
-        'On Thursday morning you notice that your sent items contain messages you did not write. The latest went to eleven suppliers.',
+        'You notice that your sent items contain messages you did not write. The latest went to eleven suppliers.',
       surface: {
         type: 'email',
         from: text('from', 'Jordan Ellis', 'jordan.ellis@merrowhale.example'),
@@ -403,7 +400,7 @@ export const lateNightPrompts: Scenario = {
   },
   takeaways: [
     'Never approve a sign-in that you did not start, however many times it asks.',
-    'An unexpected prompt means your password is known, so change it and report it.',
+    'An unexpected prompt usually means that your password is known, so change it and report it.',
     'The service desk will not ask for your password, a code or an approval.',
     'Give every account its own password and let a password manager remember them.',
   ],

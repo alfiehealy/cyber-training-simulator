@@ -9,7 +9,7 @@ it('writes one line for each attempt', () => {
   const [headings, row, ...rest] = trainingRecordCsv('Sam Reed', graded).split('\r\n');
   expect(headings).toMatch(/^Learner,Completed \(UTC\),Exercise/);
   expect(row).toBe(
-    'Sam Reed,2026-03-01 09:05,A fixture,Suspicious messages,foundation,Sound throughout,1,1,1,2',
+    'Sam Reed,2026-03-01 09:05,A fixture,Suspicious messages,Foundation,Sound throughout,1,1,1,2',
   );
   expect(rest).toEqual([]);
 });

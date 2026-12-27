@@ -115,7 +115,7 @@ export const changedBankDetails: Scenario = {
       decisions: [
         {
           id: 'record-number',
-          label: 'Ring Brackenfield on the number in the supplier record',
+          label: 'Ring the number on the supplier record. You have used it for years',
           quality: 'sound',
           outcome: 'The switchboard puts you straight through to Graham.',
           feedback:
@@ -128,7 +128,7 @@ export const changedBankDetails: Scenario = {
           quality: 'partial',
           outcome: 'Somebody picks up on the second ring, sounding friendly and unhurried.',
           feedback:
-            'Picking up the phone was right. The number was not, because it was supplied by the message you were trying to check.',
+            'The number came from the message you were trying to check, so it could only ever confirm what the message said.',
           next: { step: 'impostor' },
         },
         {
@@ -303,11 +303,11 @@ export const changedBankDetails: Scenario = {
         },
         {
           id: 'accept',
-          label: 'Make the change. He knew the invoice number and the account',
+          label: 'Make the change while he stays on the line',
           quality: 'unsafe',
           outcome: '£18,640 leaves at three. Nothing seems wrong for six days.',
           feedback:
-            'The call felt like a second source, but it was the first source again. Both details came from the emails.',
+            'The call felt like a second source, but it was the first one again. Mark knew the invoice number and the account because both were in the emails.',
           next: { step: 'recall' },
         },
         {
@@ -368,7 +368,7 @@ export const changedBankDetails: Scenario = {
       decisions: [
         {
           id: 'report',
-          label: 'Tell Priya and the service desk, and pay the invoice to the usual account',
+          label: 'Tell Priya and the service desk, then pay the usual account',
           quality: 'sound',
           outcome:
             'Priya puts a hold on changes to supplier records. The service desk blocks the altered address and finds that two colleagues had received messages from it.',
@@ -378,7 +378,7 @@ export const changedBankDetails: Scenario = {
         },
         {
           id: 'delete',
-          label: 'Delete the email and pay as normal. No harm was done in the end',
+          label: 'Delete the email and pay the invoice as normal',
           quality: 'partial',
           outcome:
             'Your invoice is paid correctly. On Thursday a colleague in the Sheffield office receives the same email about a different invoice.',
@@ -399,8 +399,8 @@ export const changedBankDetails: Scenario = {
       ],
     },
     recall: {
-      at: '09:30',
-      situation: 'It is the following Monday. Your desk phone rings.',
+      at: 'Monday 09:30',
+      situation: 'Six days after the payment, your desk phone rings.',
       surface: {
         type: 'call',
         direction: 'incoming',
@@ -425,7 +425,7 @@ export const changedBankDetails: Scenario = {
           kind: 'reassurance',
           cue: 'sender',
           title: 'This is the real supplier',
-          why: 'The call matches the number on your record, and he is asking about a payment rather than for one.',
+          why: 'The call matches the number on your record. He is asking about a payment rather than for one, and he does not know about any new account.',
         },
       ],
       question: 'What is the first thing you do?',
