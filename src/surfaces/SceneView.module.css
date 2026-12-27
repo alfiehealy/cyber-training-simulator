@@ -1,0 +1,84 @@
+.plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-bottom: 1px solid var(--sim-line);
+  background: var(--sim-chrome);
+}
+
+.wall {
+  fill: none;
+  stroke: var(--sim-ink);
+  stroke-width: 5;
+}
+
+.thin {
+  fill: none;
+  stroke: var(--sim-ink-2);
+  stroke-width: 1.5;
+}
+
+.solid {
+  fill: var(--sim-window);
+  stroke: var(--sim-ink-2);
+  stroke-width: 1.5;
+}
+
+.route {
+  fill: none;
+  stroke: var(--sim-ink-2);
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+.label {
+  fill: var(--sim-ink-2);
+  font-size: 13px;
+}
+
+.person {
+  fill: var(--sim-ink);
+}
+
+.you {
+  fill: var(--sim-link);
+}
+
+.personLabel {
+  fill: var(--sim-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* The drawing shrinks to fit a phone, so its lettering is set larger to stay readable. */
+@media (max-width: 40rem) {
+  .label {
+    font-size: 19px;
+  }
+
+  .personLabel {
+    font-size: 20px;
+  }
+}
+
+.observations {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.lead {
+  color: var(--sim-ink-2);
+  font-size: 0.875rem;
+}
+
+.observations ul {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+}
+
+.observations li {
+  padding-inline-start: 0.875rem;
+  border-inline-start: 2px solid var(--sim-line);
+  font-size: 1rem;
+}

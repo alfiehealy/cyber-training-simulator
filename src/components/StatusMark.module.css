@@ -1,0 +1,39 @@
+.mark {
+  display: inline-block;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 2px;
+}
+
+.started {
+  border-color: var(--action);
+  background: linear-gradient(to top, var(--action) 50%, transparent 50%);
+}
+
+.done {
+  border-color: var(--action);
+  background: var(--action);
+}
+
+.due {
+  border-color: var(--ink);
+  background: var(--marker);
+}
+
+.label {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.label .mark {
+  margin-inline-end: var(--space-2);
+  vertical-align: -0.125em;
+}
+
+@media print {
+  .mark {
+    print-color-adjust: exact;
+  }
+}

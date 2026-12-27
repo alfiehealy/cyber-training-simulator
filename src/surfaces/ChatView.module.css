@@ -1,0 +1,79 @@
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--sim-line);
+}
+
+.name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.presence {
+  color: var(--sim-ink-2);
+  font-size: 0.8125rem;
+}
+
+.messages {
+  display: grid;
+  align-content: start;
+  gap: 1.125rem;
+  padding: 1.5rem 1.25rem;
+}
+
+.message {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  max-width: min(33rem, 88%);
+}
+
+.mine {
+  justify-items: end;
+  margin-inline-start: auto;
+}
+
+.meta {
+  color: var(--sim-ink-2);
+  font-size: 0.8125rem;
+}
+
+.bubble {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 3px 12px 12px;
+  background: var(--sim-bubble);
+  font-size: 1rem;
+}
+
+.mine .bubble {
+  border-radius: 12px 3px 12px 12px;
+  background: var(--sim-bubble-me);
+}
+
+.voice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--sim-ink-2);
+}
+
+.wave {
+  flex: 1;
+  width: 12rem;
+  height: 1.75rem;
+}
+
+.transcript {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--sim-line);
+}
+
+.transcript span:first-child {
+  display: block;
+  color: var(--sim-ink-2);
+  font-size: 0.8125rem;
+}
