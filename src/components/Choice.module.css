@@ -25,7 +25,7 @@
 
 .option {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   margin-inline-start: -1px;
 }
 

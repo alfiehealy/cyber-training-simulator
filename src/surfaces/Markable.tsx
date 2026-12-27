@@ -3,14 +3,7 @@ import { useId, useRef } from 'react';
 import type { Segment } from '../content/types';
 import styles from './Markable.module.css';
 import type { Annotation } from './marking';
-import { useMarking } from './marking';
-
-const annotationText: Record<Annotation['kind'], string> = {
-  noticed: 'you noticed this',
-  missed: 'you missed this',
-  reassurance: 'a sign that it was genuine',
-  marked: 'you marked this',
-};
+import { annotationNames, useMarking } from './marking';
 
 const annotationStyles: Record<Annotation['kind'], string | undefined> = {
   noticed: styles.noticed,
@@ -39,6 +32,7 @@ export function Markable({ segment, className }: { segment: Segment; className?:
   if (marking.mode === 'review') {
     const annotation = marking.annotations.get(segment.id);
     if (!annotation) return <span className={appearance}>{segment.text}</span>;
+    const { note } = annotation;
     const active = marking.active === segment.id;
     return (
       <span
@@ -50,15 +44,19 @@ export function Markable({ segment, className }: { segment: Segment; className?:
         >
           {segment.text}
         </mark>
-        {'\u2060'}
-        <button
-          type="button"
-          className={styles.pin}
-          aria-label={`Note ${annotation.number}: ${annotationText[annotation.kind]}`}
-          onClick={() => document.getElementById(annotation.noteId)?.focus()}
-        >
-          {annotation.number}
-        </button>
+        {note && (
+          <>
+            {'\u2060'}
+            <button
+              type="button"
+              className={styles.pin}
+              aria-label={`Note ${note.number}: ${annotationNames[annotation.kind]}`}
+              onClick={() => document.getElementById(note.id)?.focus()}
+            >
+              {note.number}
+            </button>
+          </>
+        )}
       </span>
     );
   }
@@ -89,8 +87,9 @@ export function Markable({ segment, className }: { segment: Segment; className?:
           marking.locked && styles.locked,
         )}
         onClick={(event) => {
-          const held = event.timeStamp - pressedAt.current > holdTime;
-          if (!(pressedAt.current && held)) toggle();
+          const held = pressedAt.current > 0 && event.timeStamp - pressedAt.current > holdTime;
+          pressedAt.current = 0;
+          if (!held) toggle();
         }}
         onKeyDown={handleKey}
         onPointerDown={(event) => {

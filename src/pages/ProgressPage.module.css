@@ -176,6 +176,37 @@
     grid-column: 1 / -1;
     margin-top: var(--space-2);
   }
+
+  .historyTable {
+    min-width: 0;
+  }
+
+  .historyTable thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .historyTable tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .historyTable tbody th {
+    flex: 1 0 100%;
+  }
+
+  .historyTable tbody th,
+  .historyTable td {
+    padding: 0;
+    border: 0;
+  }
+
+  .historyTable td[data-label]::after {
+    content: ' ' attr(data-label);
+  }
 }
 
 @media print {

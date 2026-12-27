@@ -6,7 +6,7 @@ import {
   ListChecksIcon,
 } from '@phosphor-icons/react';
 import { useEffect, useRef } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 import { Logo } from '../components/Logo';
 import { config } from '../config';
 import { useTraining } from '../state/training';
@@ -20,24 +20,27 @@ const destinations = [
   { to: '/settings', label: 'Settings', icon: GearSixIcon },
 ];
 
+/** Set as a route's handle for pages that bring their own header. */
+export const bare = Symbol('bare');
+
 function DemoStrip({ className }: { className: string }) {
   const { endDemo } = useTraining();
   const navigate = useNavigate();
   return (
-    <div className={className} role="status">
+    <aside className={className} aria-label="Demonstration">
       <p>
         <strong>Sample data.</strong> This is a fictional learner. Your own record is not affected.
       </p>
       <button
         type="button"
         onClick={() => {
-          endDemo();
-          void navigate('/');
+          // An exercise that is open belongs to the sample record, so it is closed first.
+          void Promise.resolve(navigate('/')).then(endDemo);
         }}
       >
         Leave the demonstration
       </button>
-    </div>
+    </aside>
   );
 }
 
@@ -48,19 +51,22 @@ const storageMessages = {
     'Your saved progress could not be read, so this is a fresh start. The original is still stored in this browser.',
 };
 
-export function AppShell({ bare = false }: { bare?: boolean }) {
+export function AppShell() {
   const { demo, storageStatus } = useTraining();
   const { pathname } = useLocation();
+  const isBare = useMatches().some(({ handle }) => handle === bare);
   const main = useRef<HTMLElement>(null);
-  const previousPath = useRef(pathname);
-  const strip = bare ? `${styles.strip} ${styles.stripBare}` : styles.strip!;
+  const strip = isBare ? `${styles.strip} ${styles.stripBare}` : styles.strip!;
 
+  // Swapping the record changes the whole page as surely as moving to another address does.
+  const view = `${demo ? 'sample' : 'own'}:${pathname}`;
+  const shown = useRef(view);
   useEffect(() => {
-    if (previousPath.current === pathname) return;
-    previousPath.current = pathname;
+    if (shown.current === view) return;
+    shown.current = view;
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
-  }, [pathname]);
+  }, [view]);
 
   return (
     <>
@@ -74,7 +80,7 @@ export function AppShell({ bare = false }: { bare?: boolean }) {
       >
         Skip to content
       </a>
-      {!bare && (
+      {!isBare && (
         <header className={styles.header}>
           <div className={styles.inner}>
             <Link to="/" className={styles.brand}>
@@ -97,16 +103,16 @@ export function AppShell({ bare = false }: { bare?: boolean }) {
         </header>
       )}
       {demo && <DemoStrip className={strip} />}
-      {!demo && storageStatus !== 'ok' && (
-        <div className={`${strip} ${styles.warning}`} role="status">
-          <p>{storageMessages[storageStatus]}</p>
-        </div>
-      )}
+      <div role="status">
+        {!demo && storageStatus !== 'ok' && (
+          <p className={`${strip} ${styles.warning}`}>{storageMessages[storageStatus]}</p>
+        )}
+      </div>
       <main
         ref={main}
         id="main"
         tabIndex={-1}
-        className={bare ? styles.main : `${styles.main} ${styles.page}`}
+        className={isBare ? styles.main : `${styles.main} ${styles.page}`}
       >
         <Outlet />
       </main>

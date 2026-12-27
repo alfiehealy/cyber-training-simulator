@@ -1,7 +1,11 @@
 import { ArrowRightIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
+import type { SubmitEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
+import { Choice } from '../../components/Choice';
+import { Finding } from '../../components/Finding';
 import type { Check, Decision, Scenario, Step } from '../../content/types';
+import { confidenceNames } from '../../engine/grading';
 import type { Confidence } from '../../engine/session';
 import {
   advance,
@@ -15,14 +19,13 @@ import {
 import { ExamineSurface } from '../../surfaces/SurfaceView';
 import { MarkTally } from './MarkTally';
 import styles from './Play.module.css';
-import type { PlayProps } from './PlayPage';
-import { PlayHeader } from './PlayPage';
+import type { PlayProps } from './PlayHeader';
+import { PlayHeader } from './PlayHeader';
 
-const sureness: { value: Confidence; label: string }[] = [
-  { value: 'unsure', label: 'Not sure' },
-  { value: 'fairly', label: 'Fairly sure' },
-  { value: 'certain', label: 'Certain' },
-];
+const sureness = (['unsure', 'fairly', 'certain'] as const).map((value) => ({
+  value,
+  label: confidenceNames[value],
+}));
 
 export function ScenarioPlay({ exercise, session, onChange, onFinish }: PlayProps<Scenario>) {
   const step = currentStep(exercise, session);
@@ -112,20 +115,36 @@ interface ChecksProps {
   onCheck: (check: string) => void;
 }
 
+const takeFocus = (node: HTMLElement | null) => node?.focus();
+
 function Checks({ checks, made, onCheck }: ChecksProps) {
+  const [latest, setLatest] = useState<string>();
   return (
     <div>
       <h3>Before you decide, you could</h3>
-      <ul className={styles.checks} aria-live="polite">
+      <ul className={styles.checks}>
         {checks.map((check) => (
           <li key={check.id}>
             {made.includes(check.id) ? (
-              <div className={styles.finding}>
+              <div
+                ref={check.id === latest ? takeFocus : undefined}
+                tabIndex={-1}
+                className={styles.finding}
+              >
                 <p>{check.label}</p>
-                <p>{check.finding}</p>
+                <p>
+                  <Finding>{check.finding}</Finding>
+                </p>
               </div>
             ) : (
-              <button type="button" className={styles.check} onClick={() => onCheck(check.id)}>
+              <button
+                type="button"
+                className={styles.check}
+                onClick={() => {
+                  setLatest(check.id);
+                  onCheck(check.id);
+                }}
+              >
                 <MagnifyingGlassIcon size={18} aria-hidden="true" />
                 {check.label}
               </button>
@@ -145,8 +164,18 @@ interface DecisionFormProps {
 
 function DecisionForm({ step, decisions, onDecide }: DecisionFormProps) {
   const [selected, setSelected] = useState<string>();
+  const [confidence, setConfidence] = useState<Confidence>();
+  const [incomplete, setIncomplete] = useState(false);
+  const ready = selected !== undefined && confidence !== undefined;
+
+  const submit = (event: SubmitEvent) => {
+    event.preventDefault();
+    if (ready) onDecide(selected, confidence);
+    else setIncomplete(true);
+  };
+
   return (
-    <>
+    <form className={styles.decision} onSubmit={submit}>
       <fieldset className={styles.options}>
         <legend>{step.question}</legend>
         {decisions.map((decision) => (
@@ -161,19 +190,21 @@ function DecisionForm({ step, decisions, onDecide }: DecisionFormProps) {
           </label>
         ))}
       </fieldset>
-      {selected && (
-        <div className={styles.commit} role="group" aria-labelledby="sureness">
-          <p id="sureness">How sure are you? This confirms your decision.</p>
-          <div className={styles.sureness}>
-            {sureness.map(({ value, label }) => (
-              <Button key={value} onClick={() => onDecide(selected, value)}>
-                {label}
-              </Button>
-            ))}
-          </div>
-        </div>
-      )}
-    </>
+      <div className={styles.commit}>
+        <Choice
+          legend="How sure are you?"
+          options={sureness}
+          value={confidence}
+          onChange={setConfidence}
+        />
+        {incomplete && !ready && (
+          <p role="alert" className={styles.problem}>
+            {selected ? 'Say how sure you are first.' : 'Choose what you would do first.'}
+          </p>
+        )}
+        <Button type="submit">Confirm decision</Button>
+      </div>
+    </form>
   );
 }
 

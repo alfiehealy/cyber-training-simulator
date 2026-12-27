@@ -10,7 +10,7 @@ export function CallView({ surface }: { surface: CallSurface }) {
     <Window
       icon={PhoneCallIcon}
       app="Phone"
-      detail={surface.direction === 'incoming' ? 'Incoming call' : 'You rang them'}
+      detail={surface.direction === 'incoming' ? 'They rang you' : 'You rang them'}
     >
       <div className={styles.call}>
         <div className={styles.caller}>

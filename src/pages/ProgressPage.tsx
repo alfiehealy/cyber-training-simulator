@@ -8,6 +8,7 @@ import { QualityLabel } from '../components/QualityLabel';
 import { usePageTitle } from '../components/usePageTitle';
 import { cues } from '../content/cues';
 import { exercises } from '../content/exercises';
+import { confidenceNames } from '../engine/grading';
 import type { GradedAttempt, Insights, Tally } from '../engine/insights';
 import { share, summarise } from '../engine/insights';
 import { trainingRecordCsv } from '../engine/report';
@@ -42,6 +43,7 @@ export function ProgressPage() {
 
   const insights = summarise(exercises, graded);
   const { name } = state.profile;
+  const outdated = state.attempts.length - graded.length;
 
   return (
     <>
@@ -52,6 +54,8 @@ export function ProgressPage() {
             {plural(graded.length, 'completed attempt')}, from{' '}
             {formatDate(graded.at(-1)!.attempt.completedAt)} to{' '}
             {formatDate(graded[0]!.attempt.completedAt)}
+            {outdated > 0 &&
+              `. ${plural(outdated, 'older attempt')} cannot be shown, because the exercise has changed`}
           </p>
         </div>
         <div className={styles.actions}>
@@ -146,12 +150,6 @@ function CueSection({ insights }: { insights: Insights }) {
   );
 }
 
-const confidenceNames: Record<Confidence, string> = {
-  certain: 'Certain',
-  fairly: 'Fairly sure',
-  unsure: 'Not sure',
-};
-
 function describeConfidence({ certain }: Insights['byConfidence']): string {
   if (certain.of === 0) {
     return 'You have not been certain about a decision yet. That is fine, as doubt is what makes people check.';
@@ -222,10 +220,10 @@ function History({ graded }: { graded: GradedAttempt[] }) {
                 <td>
                   <QualityLabel quality={result.overall} scope="exercise" />
                 </td>
-                <td>
+                <td data-label="sound">
                   {result.sound} of {result.moments.length}
                 </td>
-                <td>
+                <td data-label="signs">
                   {result.noticed} of {result.warnings}
                 </td>
               </tr>

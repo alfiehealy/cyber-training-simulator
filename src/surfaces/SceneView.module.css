@@ -51,6 +51,17 @@
   font-weight: 600;
 }
 
+/* The drawing shrinks to fit a phone, so its lettering is set larger to stay readable. */
+@media (max-width: 40rem) {
+  .label {
+    font-size: 19px;
+  }
+
+  .personLabel {
+    font-size: 20px;
+  }
+}
+
 .observations {
   padding: 1.25rem 1.5rem 1.5rem;
 }

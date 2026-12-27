@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Button } from '../components/Button';
-import { levelNames } from '../components/levels';
+import { plural } from '../components/format';
+import { levelNames } from '../content/labels';
 import { StatusLabel, statusNames } from '../components/StatusMark';
 import { usePageTitle } from '../components/usePageTitle';
 import { exercises } from '../content/exercises';
@@ -77,7 +78,7 @@ export function LibraryPage() {
         </div>
       </div>
       <p className="visually-hidden" role="status">
-        {listed.length} exercises shown
+        {plural(listed.length, 'exercise')} shown
       </p>
 
       {topicIds.map((topic) => {

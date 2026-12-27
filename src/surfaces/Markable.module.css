@@ -60,12 +60,12 @@
 
 .reassurance {
   background: var(--sound-soft);
-  color: inherit;
+  color: var(--ink);
 }
 
 .markedOther {
   background: var(--marker-soft);
-  color: inherit;
+  color: var(--ink);
 }
 
 .active {
@@ -83,6 +83,8 @@
   border: 0;
   border-radius: 0.75rem;
   background: var(--ink);
+  /* Keeps the number visible on the parts of a screen that are as dark as it is. */
+  box-shadow: 0 0 0 1.5px var(--surface);
   color: var(--surface);
   font-family: var(--font-ui);
   font-size: 0.8125rem;

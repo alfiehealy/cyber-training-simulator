@@ -5,6 +5,8 @@
 }
 
 .caller {
+  --unsafe: #ff9e90;
+
   display: grid;
   align-content: center;
   justify-items: center;

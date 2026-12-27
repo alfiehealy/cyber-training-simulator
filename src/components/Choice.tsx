@@ -5,7 +5,7 @@ interface Props<T extends string> {
   legend: string;
   hint?: string;
   options: { value: T; label: string }[];
-  value: T;
+  value: T | undefined;
   onChange: (value: T) => void;
 }
 

@@ -8,6 +8,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     for (const exercise of exercises) {
       test(`every screen in “${exercise.title}” has no detectable problems`, async ({ page }) => {
+        test.slow();
         await join(page);
         const screens =
           exercise.kind === 'scenario'

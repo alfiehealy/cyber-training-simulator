@@ -2,7 +2,8 @@ import { CaretRightIcon } from '@phosphor-icons/react';
 import { useId, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ButtonLink } from '../components/Button';
-import { formatDateTime } from '../components/format';
+import { Finding } from '../components/Finding';
+import { formatDateTime, plural } from '../components/format';
 import { QualityLabel } from '../components/QualityLabel';
 import { usePageTitle } from '../components/usePageTitle';
 import { config } from '../config';
@@ -10,11 +11,12 @@ import { exercises } from '../content/exercises';
 import { segments } from '../content/segments';
 import type { Check } from '../content/types';
 import type { Moment } from '../engine/grading';
+import { confidenceNames } from '../engine/grading';
 import type { GradedAttempt } from '../engine/insights';
 import { recommend } from '../engine/recommend';
-import type { Confidence } from '../engine/session';
 import { useTraining } from '../state/training';
 import type { Annotation, Marking } from '../surfaces/marking';
+import { annotationNames } from '../surfaces/marking';
 import markStyles from '../surfaces/Markable.module.css';
 import { ReviewSurface } from '../surfaces/SurfaceView';
 import styles from './DebriefPage.module.css';
@@ -67,7 +69,7 @@ function Debrief({ entry }: { entry: GradedAttempt }) {
 
       <p className={styles.key}>
         <span>
-          <span className={markStyles.noticed}>Highlighted</span> you marked it
+          <span className={markStyles.noticed}>Highlighted</span> a warning sign you marked
         </span>
         <span>
           <span className={markStyles.missed}>Underlined</span> a warning sign you missed
@@ -75,6 +77,11 @@ function Debrief({ entry }: { entry: GradedAttempt }) {
         <span>
           <span className={markStyles.reassurance}>Shaded</span> a sign that it was genuine
         </span>
+        {result.moments.some((moment) => moment.otherMarks.length > 0) && (
+          <span>
+            <span className={markStyles.markedOther}>Pale</span> something else you marked
+          </span>
+        )}
       </p>
 
       {result.moments.map((moment) =>
@@ -145,19 +152,6 @@ function MessageReview({ moment }: { moment: Moment }) {
   );
 }
 
-const confidenceText: Record<Confidence, string> = {
-  unsure: 'not sure',
-  fairly: 'fairly sure',
-  certain: 'certain',
-};
-
-const stateText: Record<Annotation['kind'], string> = {
-  noticed: 'You noticed this',
-  missed: 'You missed this',
-  reassurance: 'Sign that it was genuine',
-  marked: 'You marked this',
-};
-
 interface Note {
   segment: string;
   kind: Annotation['kind'];
@@ -179,12 +173,7 @@ function notesFor(moment: Moment): Note[] {
     ...reassurances
       .filter((signal) => !marked.has(signal.segment))
       .map((signal) => ({ ...signal, kind: 'reassurance' as const })),
-    ...otherMarks.map(({ segment, signal }) => ({
-      segment,
-      kind: 'marked' as const,
-      title: signal?.title ?? 'Nothing unusual here',
-      why: signal?.why ?? 'This part was ordinary and did not count for or against it.',
-    })),
+    ...otherMarks.flatMap(({ signal }) => (signal ? [{ ...signal, kind: 'marked' as const }] : [])),
   ];
   return notes
     .map((note) => ({ ...note, reveals: onScreen[position(note)]?.reveals }))
@@ -200,7 +189,9 @@ function CheckNotes({ title, checks }: { title: string; checks: Check[] }) {
         {checks.map((check) => (
           <div key={check.id}>
             <dt>{check.label}</dt>
-            <dd>{check.finding}</dd>
+            <dd>
+              <Finding>{check.finding}</Finding>
+            </dd>
           </div>
         ))}
       </dl>
@@ -212,20 +203,25 @@ function MomentReview({ moment, name }: { moment: Moment; name: string }) {
   const prefix = useId();
   const [active, setActive] = useState<string>();
   const notes = useMemo(() => notesFor(moment), [moment]);
+  const ordinary = useMemo(
+    () => moment.otherMarks.flatMap(({ segment, signal }) => (signal ? [] : [segment])),
+    [moment],
+  );
 
   const marking = useMemo<Marking>(
     () => ({
       mode: 'review',
       active,
       onActivate: setActive,
-      annotations: new Map(
-        notes.map(({ segment, kind }, index) => [
-          segment,
-          { number: index + 1, kind, noteId: `${prefix}-${segment}` },
-        ]),
-      ),
+      annotations: new Map<string, Annotation>([
+        ...ordinary.map((segment) => [segment, { kind: 'marked' }] as const),
+        ...notes.map(
+          ({ segment, kind }, index) =>
+            [segment, { kind, note: { number: index + 1, id: `${prefix}-${segment}` } }] as const,
+        ),
+      ]),
     }),
-    [notes, active, prefix],
+    [notes, ordinary, active, prefix],
   );
 
   return (
@@ -237,7 +233,9 @@ function MomentReview({ moment, name }: { moment: Moment; name: string }) {
         <div className={styles.verdict}>
           <p className={styles.chose}>
             <span>
-              Your decision. {moment.confidence && `You were ${confidenceText[moment.confidence]}.`}
+              Your decision
+              {moment.confidence &&
+                `. You were ${confidenceNames[moment.confidence].toLowerCase()}.`}
             </span>
             {moment.chosen}
           </p>
@@ -273,7 +271,7 @@ function MomentReview({ moment, name }: { moment: Moment; name: string }) {
                       <span
                         className={`${styles.state} ${kind === 'missed' ? styles.stateMissed : ''} ${kind === 'noticed' ? styles.stateNoticed : ''}`}
                       >
-                        {stateText[kind]}
+                        {annotationNames[kind]}
                       </span>
                     </h4>
                     {reveals && <p className={styles.revealed}>{reveals}</p>}
@@ -283,6 +281,12 @@ function MomentReview({ moment, name }: { moment: Moment; name: string }) {
               ))}
             </ol>
           </section>
+        )}
+        {ordinary.length > 0 && (
+          <p className={styles.ordinary}>
+            You also marked {plural(ordinary.length, 'other part')} of the screen. There was nothing
+            wrong there, and it did not count against you.
+          </p>
         )}
         <CheckNotes title="What you checked first" checks={moment.checksMade} />
         <CheckNotes

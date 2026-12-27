@@ -1,8 +1,19 @@
 import { readFile } from 'node:fs/promises';
-import { expect, join, openDemo, test } from './fixtures';
+import type { Page } from '@playwright/test';
+import { choose, expect, join, openDemo, test } from './fixtures';
+
+async function finishTheCarPark(page: Page) {
+  await page.goto('/#/exercises/car-park-code/play');
+  await choose(page, /Use the Parkway app/);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await choose(page, /Tell her about the sticker/);
+  await page.getByRole('button', { name: 'Look back at your decisions' }).click();
+  await expect(page.getByRole('heading', { name: 'Seven stickers came down' })).toBeVisible();
+}
 
 test('progress can be backed up, reset and restored', async ({ page }) => {
-  await openDemo(page);
+  await join(page, 'Sam');
+  await finishTheCarPark(page);
   await page.goto('/#/settings');
 
   const saving = page.waitForEvent('download');
@@ -22,10 +33,48 @@ test('progress can be backed up, reset and restored', async ({ page }) => {
 
   await page.goto('/#/settings');
   await page.getByLabel('Backup file').setInputFiles(backup);
-  await expect(page.getByText('The backup contains 8 completed attempts')).toBeVisible();
+  await expect(page.getByText('The backup contains 1 completed attempt.')).toBeVisible();
   await page.getByRole('button', { name: 'Replace my progress' }).click();
   await page.goto('/#/progress');
-  await expect(page.getByText('8 completed attempts')).toBeVisible();
+  await expect(page.getByText('1 completed attempt,')).toBeVisible();
+});
+
+test('the sample record cannot be backed up or restored by mistake', async ({ page }) => {
+  await openDemo(page);
+  await page.goto('/#/settings');
+  await expect(page.getByText('Leave the demonstration to use them')).toBeVisible();
+  await expect(page.getByRole('button', { name: /backup|Reset/ })).toHaveCount(0);
+});
+
+test('finishing an exercise in one tab closes it in another', async ({ page, context }) => {
+  await join(page);
+  await page.goto('/#/exercises/car-park-code/play');
+  await expect(page.getByRole('radio').first()).toBeVisible();
+  const other = await context.newPage();
+  await other.goto('/#/exercises/car-park-code/play');
+  await expect(other.getByRole('radio').first()).toBeVisible();
+
+  await finishTheCarPark(page);
+  await expect(other.getByText('You have completed 1 of 13 exercises.')).toBeVisible();
+  await expect(other.getByText('Carry on with')).toHaveCount(0);
+});
+
+test('an exercise revised since it was begun starts from the beginning', async ({ page }) => {
+  await join(page);
+  await page.goto('/#/exercises/car-park-code/play');
+  await choose(page, /Use the Parkway app/);
+  await page.getByRole('link', { name: 'Save and leave' }).click();
+  await expect(page.getByText('Carry on with')).toBeVisible();
+  await page.evaluate(() => {
+    const key = 'second-look:training';
+    localStorage.setItem(key, localStorage.getItem(key)!.replace('"app"', '"since-removed"'));
+  });
+  await page.reload();
+  await expect(page.getByText('Up next')).toBeVisible();
+  await page.goto('/#/exercises/car-park-code');
+  await expect(page.getByText('This exercise has been revised since you began it')).toBeVisible();
+  await page.getByRole('link', { name: 'Start', exact: true }).click();
+  await expect(page.getByRole('radio', { name: /Use the Parkway app/ })).toBeVisible();
 });
 
 test('a file that is not a backup changes nothing', async ({ page }) => {
@@ -95,9 +144,18 @@ test('unknown addresses offer a way back', async ({ page }) => {
 });
 
 test('moving between pages puts focus on the new content', async ({ page }) => {
+  const main = page.getByRole('main');
   await join(page);
+  await expect(main).toBeFocused();
+  await page.getByRole('link', { name: 'Open exercise' }).click();
+  await expect(main).toBeFocused();
+  await page.getByRole('link', { name: 'Start', exact: true }).click();
+  await expect(page).toHaveURL(/play$/);
+  await expect(main).toBeFocused();
+  await page.getByRole('link', { name: 'Save and leave' }).click();
+  await expect(main).toBeFocused();
   await page.getByRole('link', { name: 'Guidance' }).click();
-  await expect(page.getByRole('main')).toBeFocused();
+  await expect(main).toBeFocused();
   await expect(page).toHaveTitle(/Guidance/);
 
   await page.reload();

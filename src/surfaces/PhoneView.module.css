@@ -1,5 +1,6 @@
 .desk {
   display: grid;
+  align-content: center;
   justify-items: center;
   padding: 2rem 1rem;
   background: var(--sim-chrome);

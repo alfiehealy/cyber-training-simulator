@@ -6,7 +6,8 @@ export function download(filename: string, type: string, content: string) {
   link.href = url;
   link.download = filename;
   link.click();
-  URL.revokeObjectURL(url);
+  // Some browsers have not started reading the file by the time this function returns.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export const datedFilename = (name: string, extension: string) =>
