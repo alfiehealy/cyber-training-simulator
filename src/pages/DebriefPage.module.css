@@ -1,0 +1,371 @@
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-5) var(--space-7);
+  align-items: end;
+  padding-bottom: var(--space-6);
+}
+
+.crumb {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.header h1 {
+  max-width: 22ch;
+  margin-top: var(--space-2);
+}
+
+.header h1::before {
+  display: block;
+  width: 3.5rem;
+  height: 0.375rem;
+  margin-bottom: var(--space-4);
+  content: '';
+}
+
+.good h1::before {
+  background: var(--sound);
+}
+
+.mixed h1::before {
+  background: var(--partial);
+}
+
+.bad h1::before {
+  background: var(--unsafe);
+}
+
+.summary {
+  max-width: 38rem;
+  margin-top: var(--space-4);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.figures {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 15rem;
+}
+
+.figures div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-strong);
+}
+
+.figures dt {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.figures dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.key span span {
+  padding-inline: 0.25rem;
+}
+
+.moment {
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.momentHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-5);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+  margin-top: var(--space-4);
+}
+
+.surface {
+  position: sticky;
+  top: var(--space-5);
+}
+
+.verdict {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.chose {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.chose span {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.better {
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--sound);
+  background: var(--sound-soft);
+}
+
+.better span {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.notes {
+  margin-top: var(--space-5);
+}
+
+.notes ol {
+  margin-top: var(--space-2);
+}
+
+.note {
+  display: grid;
+  grid-template-columns: 1.625rem 1fr;
+  gap: 0 var(--space-3);
+  padding: var(--space-3) var(--space-2) var(--space-3) 0;
+  border-top: 1px solid var(--line);
+  outline-offset: 1px;
+  transition: background-color var(--fast);
+}
+
+.noteActive {
+  background: var(--sunken);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.note h4 {
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.state {
+  margin-inline-start: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.stateMissed {
+  color: var(--unsafe);
+  font-weight: 600;
+}
+
+.stateNoticed {
+  padding-inline: 0.25rem;
+  background: var(--marker);
+  color: var(--on-marker);
+  font-weight: 600;
+}
+
+.note p {
+  margin-top: var(--space-1);
+  color: var(--ink-2);
+}
+
+.note .revealed {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.checked {
+  margin-top: var(--space-5);
+}
+
+.checked dl > div {
+  padding-block: var(--space-3);
+}
+
+.checked dl {
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.checked dt {
+  font-weight: 600;
+}
+
+.checked dd {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-2);
+}
+
+.message > summary {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto auto;
+  gap: var(--space-4);
+  align-items: center;
+  padding-block: var(--space-4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.message > summary::-webkit-details-marker {
+  display: none;
+}
+
+.message {
+  border-bottom: 1px solid var(--line);
+}
+
+.message > summary:hover {
+  background: var(--sunken);
+}
+
+.caret {
+  transition: transform var(--fast);
+}
+
+.message[open] .caret {
+  transform: rotate(90deg);
+}
+
+.message .subject {
+  min-width: 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.subject span {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.truth {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.messageBody {
+  padding-bottom: var(--space-6);
+}
+
+.after {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr);
+  gap: var(--space-6);
+  padding-top: var(--space-7);
+}
+
+.takeaways {
+  margin-top: var(--space-4);
+}
+
+.takeaways li {
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+
+.report {
+  margin-top: var(--space-4);
+  color: var(--ink-2);
+}
+
+.next {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  justify-items: start;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 64rem) {
+  .columns,
+  .after,
+  .header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .header {
+    align-items: start;
+  }
+
+  .surface {
+    position: static;
+  }
+}
+
+@media (max-width: 40rem) {
+  .message > summary {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .message > summary > :nth-child(n + 3) {
+    grid-column: 2;
+  }
+}
+
+@media print {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .surface,
+  .key,
+  .next {
+    display: none;
+  }
+
+  .number {
+    border: 1px solid var(--ink);
+    background: none;
+    color: var(--ink);
+  }
+
+  .note {
+    break-inside: avoid;
+  }
+}

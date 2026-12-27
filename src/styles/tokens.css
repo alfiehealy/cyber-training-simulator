@@ -1,0 +1,154 @@
+:root {
+  --text-scale: 1;
+  --screen-scale: 1;
+  color-scheme: light;
+  font-size: calc(100% * var(--text-scale) * var(--screen-scale));
+
+  --font-ui: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, Consolas, monospace;
+  /* Simulated apps use whatever the learner's own computer uses, as real ones would. */
+  --font-sim: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.625rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --page: 76rem;
+  --gutter: var(--space-6);
+  --header: 3.75rem;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 120ms;
+  --slow: 260ms;
+
+  --canvas: #f2f5f4;
+  --surface: #ffffff;
+  --sunken: #e8edec;
+  --line: #d3dbda;
+  --line-strong: #7c8a88;
+  --ink: #11272a;
+  --ink-2: #435659;
+  --ink-3: #5a6b6d;
+
+  --action: #0b5659;
+  --action-hover: #083f42;
+  --action-soft: #dcebea;
+  --on-action: #ffffff;
+  --focus: #0b5659;
+
+  /* The highlighter is reserved for things that deserve a second look: evidence, and work now due. */
+  --marker: #ffd83d;
+  --marker-soft: #fff0a6;
+  --on-marker: #2a2300;
+
+  --sound: #1b6b41;
+  --sound-soft: #dff0e6;
+  --partial: #855000;
+  --partial-soft: #fbecd2;
+  --unsafe: #ab2a1c;
+  --unsafe-soft: #fbe4e0;
+
+  --bar: #0d2b2f;
+  --bar-ink: #f1f6f5;
+  --bar-ink-2: #a9bebf;
+  --bar-line: #274447;
+
+  --shadow-window: 0 1px 2px rgb(17 39 42 / 8%), 0 18px 40px -18px rgb(17 39 42 / 32%);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23435659' stroke-width='1.75'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");
+
+  --sim-desk: #dfe6e6;
+  --sim-window: #ffffff;
+  --sim-chrome: #eef1f4;
+  --sim-line: #d6dce3;
+  --sim-ink: #1d242c;
+  --sim-ink-2: #55606d;
+  --sim-link: #1f5fae;
+  --sim-bubble: #eceff3;
+  --sim-bubble-me: #d9e7f8;
+  --sim-notice: #fdf3dc;
+  --sim-notice-ink: #5f4406;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --gutter: var(--space-4);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --canvas: #0c1719;
+  --surface: #132225;
+  --sunken: #0f1c1f;
+  --line: #28393c;
+  --line-strong: #6d8285;
+  --ink: #e8efee;
+  --ink-2: #adbdbd;
+  --ink-3: #8fa1a2;
+
+  --action: #6cc9c5;
+  --action-hover: #92dbd8;
+  --action-soft: #17383b;
+  --on-action: #07191b;
+  --focus: #6cc9c5;
+
+  --marker: #f0c72f;
+  --marker-soft: #4a4012;
+  --on-marker: #221c00;
+
+  --sound: #79cf9e;
+  --sound-soft: #14352a;
+  --partial: #ecb562;
+  --partial-soft: #3b2c12;
+  --unsafe: #f79a8c;
+  --unsafe-soft: #45201d;
+
+  --bar: #081214;
+  --bar-line: #223538;
+
+  --shadow-window: 0 0 0 1px #28393c, 0 18px 40px -18px rgb(0 0 0 / 70%);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23adbdbd' stroke-width='1.75'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");
+
+  --sim-desk: #0a1315;
+  --sim-window: #1b2128;
+  --sim-chrome: #242b33;
+  --sim-line: #353e48;
+  --sim-ink: #e6eaef;
+  --sim-ink-2: #a6b0bc;
+  --sim-link: #8dbcf2;
+  --sim-bubble: #2a323b;
+  --sim-bubble-me: #21405f;
+  --sim-notice: #3a3018;
+  --sim-notice-ink: #f1d999;
+}
+
+:root[data-text='large'] {
+  --text-scale: 1.125;
+}
+
+:root[data-text='larger'] {
+  --text-scale: 1.25;
+}
+
+/* Everything is sized in rem, so a large monitor gets a larger page instead of wider margins. */
+@media (min-width: 110rem) and (min-height: 56rem) {
+  :root {
+    --screen-scale: 1.125;
+  }
+}

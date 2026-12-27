@@ -1,0 +1,22 @@
+.label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.label svg {
+  margin-inline-end: 0.375rem;
+  vertical-align: -0.25em;
+}
+
+.sound {
+  color: var(--sound);
+}
+
+.partial {
+  color: var(--partial);
+}
+
+.unsafe {
+  color: var(--unsafe);
+}
