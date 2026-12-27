@@ -17,6 +17,8 @@ A few decisions I'm pleased with:
 
 It's built with React and TypeScript, and tested in a real browser, including with only a keyboard. It hasn't been tried with real learners yet, so if you run awareness training I'd be glad to hear what you'd change.
 
-https://github.com/alfiehealy/cyber-training-simulator
+Try it in your browser: https://alfiehealy.github.io/cyber-training-simulator/
+
+The code: https://github.com/alfiehealy/cyber-training-simulator
 
 #CyberSecurity #TypeScript
