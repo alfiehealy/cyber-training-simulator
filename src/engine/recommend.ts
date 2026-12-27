@@ -3,7 +3,7 @@ import type { Exercise, Focus, Level } from '../content/types';
 import type { GradedAttempt } from './insights';
 import { isDue, latestByExercise, reviewDate, share, summarise } from './insights';
 
-export interface Recommendation {
+interface Recommendation {
   exercise: Exercise;
   reason: string;
 }

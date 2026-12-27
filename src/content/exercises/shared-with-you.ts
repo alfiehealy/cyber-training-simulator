@@ -82,7 +82,7 @@ export const sharedWithYou: Scenario = {
       decisions: [
         {
           id: 'open',
-          label: 'Open it and check the shifts for Dele',
+          label: 'Open it and check the shifts. Dele said that it was coming',
           quality: 'sound',
           outcome:
             'It opens without asking you to sign in. One of the Albion Court shifts is wrong, and you fix it.',
@@ -92,7 +92,7 @@ export const sharedWithYou: Scenario = {
         },
         {
           id: 'report',
-          label: 'Report it. An email with a link and a button is not worth the risk',
+          label: 'Report it and wait for the service desk to check it',
           quality: 'partial',
           outcome:
             'The service desk confirms that it is genuine an hour later. Dele has already asked somebody else to check the rota.',
@@ -102,7 +102,7 @@ export const sharedWithYou: Scenario = {
         },
         {
           id: 'ask',
-          label: 'Ask Dele on Relay whether he sent it',
+          label: 'Email Dele to ask, and leave it until he answers',
           quality: 'partial',
           outcome: '“Yep, that’s me,” he replies twenty minutes later. You open it.',
           feedback:
@@ -332,8 +332,8 @@ export const sharedWithYou: Scenario = {
         },
         {
           id: 'install',
-          label: 'Install it. Marcus has been using it for months without trouble',
-          quality: 'partial',
+          label: 'Install it. Marcus has been using it for months without any trouble',
+          quality: 'unsafe',
           outcome:
             'It works well. Three weeks later the service desk removes it from both your laptops and asks what it had access to.',
           feedback:

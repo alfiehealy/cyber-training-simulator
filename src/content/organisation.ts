@@ -7,7 +7,7 @@ import { text } from './build';
 export const organisation = {
   name: 'Merrow Hale',
   description: 'a property and facilities services company with about 400 staff',
-  learner: { name: 'Jordan Ellis', role: 'operations coordinator', office: 'Leeds' },
+  learner: { name: 'Jordan Ellis', role: 'operations coordinator' },
 };
 
 export const toLearner = text('to', 'Jordan Ellis', 'jordan.ellis@merrowhale.example');

@@ -127,7 +127,7 @@ export const voiceNote: Scenario = {
         },
         {
           id: 'buy',
-          label: 'Get the cards on your way to the station and claim them back',
+          label: 'Get the cards on your way to the station',
           quality: 'unsafe',
           outcome:
             'You buy eight cards at the supermarket. Helen asks you to send photos of the codes.',
@@ -175,7 +175,7 @@ export const voiceNote: Scenario = {
           kind: 'warning',
           cue: 'sender',
           title: 'A voice is no longer proof',
-          why: 'A convincing copy can be made from a few minutes of public audio, such as a conference talk. Notice that it says nothing specific: no cards, no panel, no amount.',
+          why: 'A convincing copy can be made from a few seconds of public audio, such as a conference talk. Notice that it says nothing specific: no cards, no panel, no amount.',
         },
         {
           segment: 'nudge',
@@ -266,7 +266,7 @@ export const voiceNote: Scenario = {
               [
                 text(
                   'more',
-                  'Actually could you manage another £800? The panel is bigger than I thought',
+                  'Actually could you manage another eight? The panel is bigger than I thought',
                 ),
               ],
             ],
@@ -285,7 +285,7 @@ export const voiceNote: Scenario = {
           segment: 'more',
           kind: 'warning',
           cue: 'pressure',
-          title: 'The amount has doubled',
+          title: 'The request has grown',
           why: 'Once someone has said yes, the next request is easier to make. A growing favour is a good moment to stop.',
         },
       ],
@@ -296,10 +296,10 @@ export const voiceNote: Scenario = {
           label: 'Send nothing. Ring Colette, then the service desk',
           quality: 'sound',
           outcome:
-            'Colette confirms that Helen knows nothing about it. The shop agrees to refund the unopened cards.',
+            'Colette confirms that Helen knows nothing about it. The cards are unused, so Finance keeps them for staff awards.',
           feedback:
             'It is never too late to stop. Having already bought the cards is not a reason to send the codes.',
-          next: { ending: 'refunded' },
+          next: { ending: 'kept' },
         },
         {
           id: 'send',
@@ -307,7 +307,7 @@ export const voiceNote: Scenario = {
           quality: 'unsafe',
           outcome: 'The balance on all of the cards is gone before you reach the station.',
           feedback:
-            'Refusing the second request was sensible. The first £800 could still have been saved at that point.',
+            'The cards you already had could still have been saved at that point. Once the codes have gone, nobody can get the money back.',
           next: { ending: 'spent' },
         },
         {
@@ -318,7 +318,7 @@ export const voiceNote: Scenario = {
             'She insists on photos, then stops replying. At five you find Helen, who has no idea what you are talking about.',
           feedback:
             'Offering to hand them over was a clever test, and it worked. Checking with Colette at the start would have saved you the trip.',
-          next: { ending: 'refunded' },
+          next: { ending: 'kept' },
         },
       ],
     },
@@ -336,11 +336,11 @@ export const voiceNote: Scenario = {
       summary:
         'You lost nothing. Two days later the same voice came close to moving £42,000, because nobody had been told it existed.',
     },
-    refunded: {
+    kept: {
       tone: 'mixed',
       title: 'Bought, but not lost',
       summary:
-        'The cards were refunded and no codes were shared. Helen thanked you for asking and changed how requests from her office are made.',
+        'No codes were shared, so the cards kept their value. Helen thanked you for asking and changed how requests from her office are made.',
     },
     spent: {
       tone: 'bad',

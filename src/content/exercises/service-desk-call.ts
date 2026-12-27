@@ -232,7 +232,8 @@ export const serviceDeskCall: Scenario = {
     },
     after: {
       at: '14:41',
-      situation: 'You have hung up. Priya leans over from the next desk.',
+      situation:
+        'You have hung up. A message from Priya appears. She is at the next desk, with her mobile to her ear.',
       surface: {
         type: 'chat',
         app: 'Relay',
@@ -302,8 +303,8 @@ export const serviceDeskCall: Scenario = {
         },
         {
           id: 'mind',
-          label: 'Leave her to it. She is senior enough to judge for herself',
-          quality: 'partial',
+          label: 'Leave her to judge it for herself, as she is senior to you',
+          quality: 'unsafe',
           outcome:
             'She downloads the tool, and then has second thoughts at the code. She asks why you did not say anything.',
           feedback:
@@ -394,6 +395,15 @@ export const serviceDeskCall: Scenario = {
   },
   endings: {
     warned: {
+      variants: [
+        {
+          after: ['first/password'],
+          tone: 'mixed',
+          title: 'The office was warned, but you had offered your password',
+          summary:
+            'The second caller got nowhere. Aisha refused your password that morning, and somebody like Ryan would have written it down.',
+        },
+      ],
       tone: 'good',
       title: 'One helpful call and one that got nowhere',
       summary:

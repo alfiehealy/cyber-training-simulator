@@ -69,7 +69,7 @@ export const carParkCode: Scenario = {
         },
         {
           id: 'scan',
-          label: 'Scan the code. You can check the page before you pay',
+          label: 'Scan the code and check the page before you pay',
           quality: 'partial',
           outcome:
             'A payment page opens. It has the right colours and it already knows the location number.',
@@ -79,10 +79,10 @@ export const carParkCode: Scenario = {
         },
         {
           id: 'skip',
-          label: 'Leave it. The sign looks tampered with, so nobody could blame you',
+          label: 'Go without paying, as the sign looks tampered with',
           quality: 'partial',
           outcome:
-            'You make your meeting. There is a £60 penalty notice on the windscreen when you get back.',
+            'You make your meeting. There is a £60 parking charge notice on the windscreen when you get back.',
           feedback:
             'You were right about the sticker, but the car park still needed paying. The app and the phone number were both genuine.',
           next: { step: 'sticker' },
@@ -213,17 +213,17 @@ export const carParkCode: Scenario = {
           outcome:
             'Your bank cancels the card and refunds the £1. There had been two attempts to use it already.',
           feedback:
-            '159 is a short number that connects you to most UK banks, and it never makes calls itself. The number on the back of your card works too.',
+            '159 connects you to most UK banks. Because you dialled it yourself, you know who is answering. The number on the back of your card works too.',
           next: { ending: 'card-saved' },
         },
         {
           id: 'move',
-          label: 'Follow the steps. They clearly know about the payment',
+          label: 'Follow the steps, since they know about the payment',
           quality: 'unsafe',
           outcome:
             '£3,200 leaves your savings. The caller thanks you and says a new card is on its way.',
           feedback:
-            'The first page existed so that this call would be believable. Money moved this way is very hard to get back.',
+            'The first page existed so that this call would be believable. Money moved this way goes quickly. Banks usually have to refund it, so ring 159 at once, however foolish you feel.',
           next: { ending: 'savings' },
         },
         {
@@ -265,7 +265,7 @@ export const carParkCode: Scenario = {
       decisions: [
         {
           id: 'both',
-          label: 'Tell her about the sticker, and ring the operator on the printed number',
+          label: 'Tell her about the sticker, then ring the operator',
           quality: 'sound',
           outcome:
             'She thanks you and uses the app. The operator sends someone that afternoon and finds stickers on six more signs.',
@@ -284,7 +284,7 @@ export const carParkCode: Scenario = {
         },
         {
           id: 'leave',
-          label: 'Leave it. It would be awkward to interrupt a stranger who is already in a rush',
+          label: 'Say nothing, as she is a stranger and already in a rush',
           quality: 'partial',
           outcome: 'She scans it as you pull out of your space.',
           feedback:
@@ -299,7 +299,7 @@ export const carParkCode: Scenario = {
       tone: 'good',
       title: 'Seven stickers came down',
       summary:
-        'You paid for your parking and made your meeting. The operator warned its customers the same evening.',
+        'You never gave your card details to the sticker. The operator warned its customers the same evening.',
     },
     'one-sign': {
       tone: 'mixed',
@@ -317,13 +317,13 @@ export const carParkCode: Scenario = {
       tone: 'mixed',
       title: 'Four payments you did not make',
       summary:
-        'Your bank refunded them after a fortnight of forms. Ringing that evening would have prevented them.',
+        'Your bank refunded them, but you spent a week without a card. Ringing that evening would have prevented them.',
     },
     savings: {
       tone: 'bad',
       title: 'A pound for parking, and then £3,200',
       summary:
-        'The bank recovered part of it. The call only worked because of what the parking page had collected.',
+        'You rang your bank the next morning and most of it was refunded. The call only worked because of what the parking page had collected.',
     },
   },
   takeaways: [

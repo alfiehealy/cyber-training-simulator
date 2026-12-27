@@ -85,7 +85,7 @@ export const hotelWifi: Scenario = {
           label: 'Avoid hotel Wi-Fi altogether and leave the report until tomorrow',
           quality: 'partial',
           outcome:
-            'The handover starts without your report. At nine you give in, connect, and try to catch up.',
+            'You get as far as you can offline. By half past seven you need to look something up, so you connect after all.',
           feedback:
             'Nothing went wrong, but nothing about this page was wrong either. Using your phone as a hotspot is a good alternative when you have signal.',
           next: { step: 'update' },
@@ -156,7 +156,7 @@ export const hotelWifi: Scenario = {
         },
         {
           id: 'install',
-          label: 'Install it. Keeping software up to date is good practice',
+          label: 'Install it, since updates should not be put off',
           quality: 'unsafe',
           outcome:
             'A progress bar fills and the page appears. Your laptop’s fan starts running and does not stop.',
@@ -231,7 +231,7 @@ export const hotelWifi: Scenario = {
     lounge: {
       at: '20:15',
       situation:
-        'You move down to the lounge, where it is warmer. Siân rings to talk about a colleague’s sick leave.',
+        'You move down to the lounge, where it is warmer. Dele rings about cover for a colleague who is off sick.',
       surface: {
         type: 'scene',
         place: 'Quayside Hotel lounge',
@@ -241,7 +241,7 @@ export const hotelWifi: Scenario = {
           text('behind', 'Two people have sat down at the table behind you'),
           text('lanyard', 'One of them is wearing a lanyard from tomorrow’s handover'),
           text('quiet', 'The room is quiet enough to hear the coffee machine'),
-          text('corridor', 'There is an empty corridor by the lifts'),
+          text('lifts', 'The lifts are by the door, and your room is two floors up'),
         ],
       },
       signals: [
@@ -267,14 +267,14 @@ export const hotelWifi: Scenario = {
           why: 'Leaving out the surname does not help much when the listener works with the same people.',
         },
       ],
-      question: 'Siân is waiting for you to answer. What do you do?',
+      question: 'Dele is waiting for you to answer. What do you do?',
       decisions: [
         {
           id: 'move',
-          label: 'Ask her to hold, lock the laptop and take the call in the corridor',
+          label: 'Ask him to hold, lock the laptop and go back up to your room',
           quality: 'sound',
           outcome:
-            'It takes thirty seconds. You have the whole conversation without lowering your voice.',
+            'It takes two minutes. You have the whole conversation without lowering your voice.',
           feedback:
             'Moving dealt with the screen and the conversation at the same time. Nobody has ever objected to “let me find somewhere quieter”.',
           next: { ending: 'private' },
@@ -291,7 +291,7 @@ export const hotelWifi: Scenario = {
         },
         {
           id: 'carry-on',
-          label: 'Carry on. Nobody here is interested in sick leave',
+          label: 'Carry on with the call where you are',
           quality: 'unsafe',
           outcome: 'At breakfast, someone with a lanyard asks if your colleague is all right.',
           feedback:
@@ -303,10 +303,19 @@ export const hotelWifi: Scenario = {
   },
   endings: {
     private: {
+      variants: [
+        {
+          after: ['portal/other'],
+          tone: 'mixed',
+          title: 'A private call, on somebody else’s network',
+          summary:
+            'You finished the report and nobody overheard you. Reception has never heard of “Quayside_Free”, so you cannot know who was running the network you used all evening.',
+        },
+      ],
       tone: 'good',
       title: 'A productive evening that nobody else heard about',
       summary:
-        'The report went in on time. You used the hotel’s Wi-Fi, avoided a false update and kept a private conversation private.',
+        'You finished the report, avoided a false update and kept a private conversation private.',
     },
     overheard: {
       tone: 'mixed',

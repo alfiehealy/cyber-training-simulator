@@ -65,7 +65,7 @@ export const leftOnTheTrain: Scenario = {
         },
         {
           id: 'train',
-          label: 'The train company. With luck you will have it back by nine',
+          label: 'The train company, in case they can hold the bag at Hull',
           quality: 'partial',
           outcome:
             'You wait on hold for 25 minutes and leave a description. Then you ring the service desk.',
@@ -98,7 +98,7 @@ export const leftOnTheTrain: Scenario = {
             speaker: 'them',
             said: text(
               'locked',
-              'Right, the laptop’s locked. It’ll wipe itself if it goes online.',
+              'Right, I’ve blocked your account and sent the lock. It’ll wipe itself next time it goes online.',
             ),
           },
           {
@@ -138,7 +138,7 @@ export const leftOnTheTrain: Scenario = {
         },
         {
           id: 'some',
-          label: 'The tenant list. You will quietly change the alarm code yourself tomorrow',
+          label: 'About the tenant list. You can change the alarm code yourself tomorrow',
           quality: 'partial',
           outcome:
             'Siân starts work on the list. The alarm code stays the same overnight, which nobody else realises.',
@@ -148,10 +148,10 @@ export const leftOnTheTrain: Scenario = {
         },
         {
           id: 'nothing',
-          label: 'Just the laptop. The rest is only paper',
+          label: 'That it was mainly the laptop, and when you last had it',
           quality: 'unsafe',
           outcome:
-            'She closes the form as a lost device with no personal data involved. That is now the official record.',
+            'She does not ask again, and closes the form as a lost device with no personal data involved. That is now the official record.',
           feedback:
             'A printed list of tenants is personal data in the same way that a spreadsheet is. The record is now wrong, and that will be harder to put right later.',
           next: { step: 'found' },
@@ -159,8 +159,9 @@ export const leftOnTheTrain: Scenario = {
       ],
     },
     found: {
-      at: '12:15',
-      situation: 'The next day, a text message arrives. You have been hoping for this one.',
+      at: 'Next day, 12:15',
+      situation:
+        'The day after you lost the bag, a text message arrives. You have been hoping for this one.',
       surface: {
         type: 'chat',
         app: 'Messages',
@@ -234,7 +235,7 @@ export const leftOnTheTrain: Scenario = {
         },
         {
           id: 'pin',
-          label: 'Send the PIN. The laptop has been locked remotely anyway',
+          label: 'Send the PIN, as the laptop has been locked anyway',
           quality: 'unsafe',
           outcome:
             'There is no reply. The service desk sees four attempts to sign in to your account.',
@@ -249,7 +250,7 @@ export const leftOnTheTrain: Scenario = {
           outcome:
             'They ask for the PIN twice more, and then for the £10. You stop replying and ring the service desk.',
           feedback:
-            'You were right not to send the PIN. Replying at all told them that they had the right person.',
+            'The PIN stayed with you, which is what mattered most. Any reply still tells them that they have the right person.',
           next: { ending: 'closed' },
         },
       ],
@@ -257,10 +258,33 @@ export const leftOnTheTrain: Scenario = {
   },
   endings: {
     closed: {
+      variants: [
+        {
+          after: ['report/nothing'],
+          tone: 'mixed',
+          title: 'The laptop stayed shut, and the paper was never mentioned',
+          summary:
+            'Nobody opened the laptop. A list of tenants and a working alarm code were in the same bag, and Aisha still does not know about either.',
+        },
+        {
+          after: ['report/some'],
+          tone: 'mixed',
+          title: 'The laptop stayed shut, but the alarm code still worked',
+          summary:
+            'Nobody opened the laptop, and Siân dealt with the list. For a night, whoever had the bag could also have walked into one of your sites, and only you knew.',
+        },
+        {
+          after: ['platform/wait'],
+          tone: 'mixed',
+          title: 'The laptop stayed shut, more by luck than speed',
+          summary:
+            'You told Aisha everything, fourteen hours after you lost the bag. Until then nobody could lock the laptop, change the alarm code or warn a tenant.',
+        },
+      ],
       tone: 'good',
-      title: 'The bag was lost, but the information was not',
+      title: 'The bag was gone, but the laptop stayed shut',
       summary:
-        'You never saw the bag again. The laptop could not be opened, and everyone who needed to act knew what had been inside.',
+        'You never saw the bag again, and the laptop could not be opened. The tenant list and the notebook are still out there, which is why it matters what you told Aisha.',
     },
     opened: {
       tone: 'bad',

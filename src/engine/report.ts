@@ -1,3 +1,4 @@
+import { levelNames } from '../content/labels';
 import { topics } from '../content/topics';
 import { overallNames } from './grading';
 import type { GradedAttempt } from './insights';
@@ -28,7 +29,7 @@ export function trainingRecordCsv(learner: string, graded: GradedAttempt[]): str
     attempt.completedAt.slice(0, 16).replace('T', ' '),
     exercise.title,
     topics[exercise.topic].name,
-    exercise.level,
+    levelNames[exercise.level],
     overallNames[result.overall],
     result.sound,
     result.moments.length,

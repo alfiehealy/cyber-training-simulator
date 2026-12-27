@@ -12,7 +12,7 @@ export const payslipNotice: Scenario = {
   minutes: 4,
   focus: ['everyone'],
   briefing:
-    'It is Thursday morning, the day before payday. You are working through your email before a nine o’clock call.',
+    'It is Thursday morning, the day before payday. You are working through your email before a call at ten past nine.',
   start: 'email',
   steps: {
     email: {
@@ -379,7 +379,7 @@ export const payslipNotice: Scenario = {
         },
         {
           id: 'nothing',
-          label: 'Leave it with the service desk, since dealing with this is their job',
+          label: 'Leave it with the service desk. Dealing with this sort of email is their job',
           quality: 'partial',
           outcome:
             'The service desk removes the original email. They do not know about the copy Dele forwarded, and three people on the site teams use it.',
@@ -419,7 +419,7 @@ export const payslipNotice: Scenario = {
       tone: 'bad',
       title: 'One account became sixty emails',
       summary:
-        'Your March pay went to an account you do not own, and the email that went out under your name caught two more people.',
+        'Your next pay was set to go to an account you do not own, and the email that went out under your name caught two more people.',
     },
   },
   takeaways: [

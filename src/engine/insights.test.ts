@@ -47,13 +47,13 @@ describe('summarising a record', () => {
     expect(gradeAll(exercises, [attempt({ exerciseId: 'gone' })])).toEqual([]);
   });
 
-  it('puts the newest attempt first and treats it as the current result', () => {
+  it('treats the last one finished as the current result, even if the clock was wrong', () => {
     const graded = gradeAll(exercises, [
-      attempt(),
-      attempt({ id: 'later', completedAt: '2026-03-09T09:00:00.000Z' }),
+      attempt({ id: 'clock-ahead', completedAt: '2027-03-09T09:00:00.000Z' }),
+      attempt({ id: 'latest' }),
     ]);
-    expect(graded.map((entry) => entry.attempt.id)).toEqual(['later', 'attempt-1']);
-    expect(latestByExercise(graded).get(scenario.id)?.attempt.id).toBe('later');
+    expect(graded.map((entry) => entry.attempt.id)).toEqual(['latest', 'clock-ahead']);
+    expect(latestByExercise(graded).get(scenario.id)?.attempt.id).toBe('latest');
   });
 });
 

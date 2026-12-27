@@ -1,6 +1,6 @@
 import type { Check, Ending, Exercise, Quality, Signal, Surface } from '../content/types';
 import type { Attempt, Confidence } from './session';
-import { chosenDecision, isTriage } from './session';
+import { chosenDecision, findStep, isTriage } from './session';
 
 /** One decision, joined back up with the content it was made against. */
 export interface Moment {
@@ -35,6 +35,12 @@ export const overallNames: Record<Quality, string> = {
   sound: 'Sound throughout',
   partial: 'Mostly sound',
   unsafe: 'Had an unsafe decision',
+};
+
+export const confidenceNames: Record<Confidence, string> = {
+  certain: 'Certain',
+  fairly: 'Fairly sure',
+  unsure: 'Not sure',
 };
 
 export const triageLabels = {
@@ -81,7 +87,7 @@ function gradeMoment(exercise: Exercise, attempt: Attempt, id: string): Moment |
     };
   }
 
-  const step = exercise.steps[id];
+  const step = findStep(exercise, id);
   const decision = step && chosenDecision(step, answer);
   if (!step || !decision) return undefined;
   const checksMade = (step.checks ?? []).filter((check) => attempt.checks[id]?.includes(check.id));
@@ -123,10 +129,13 @@ function inboxEnding(moments: Moment[]): Ending {
         'It only takes one. The notes below show what was available to spot in each message, and what would have given it away.',
     };
   }
-  if (falseAlarms > 1) {
+  if (falseAlarms > 0) {
     return {
       tone: 'mixed',
-      title: 'Nothing harmful got through, but some genuine work was held up',
+      title:
+        falseAlarms === 1
+          ? 'Nothing harmful got through, but one genuine message was held up'
+          : `Nothing harmful got through, but ${falseAlarms} genuine messages were held up`,
       summary:
         'Caution kept you safe here. The next step is telling an unusual message from a suspicious one, so that real requests still get answered.',
     };
@@ -142,9 +151,13 @@ function inboxEnding(moments: Moment[]): Ending {
 function scenarioEnding(exercise: Exercise, attempt: Attempt): Ending | undefined {
   if (exercise.kind !== 'scenario') return undefined;
   const last = attempt.route.at(-1);
-  const step = last ? exercise.steps[last] : undefined;
+  const step = last ? findStep(exercise, last) : undefined;
   const decision = step && chosenDecision(step, attempt.answers[last!]);
-  return decision && 'ending' in decision.next ? exercise.endings[decision.next.ending] : undefined;
+  if (!decision || !('ending' in decision.next)) return undefined;
+
+  const ending = exercise.endings[decision.next.ending];
+  const made = attempt.route.map((id) => `${id}/${attempt.answers[id]?.decision}`);
+  return ending?.variants?.find(({ after }) => after.some((id) => made.includes(id))) ?? ending;
 }
 
 function overallQuality(moments: Moment[]): Quality {
@@ -163,12 +176,10 @@ export function gradeAttempt(exercise: Exercise, attempt: Attempt): Result | und
     exercise.kind === 'inbox' ? inboxEnding(moments) : scenarioEnding(exercise, attempt);
   if (!ending) return undefined;
 
-  const overall = overallQuality(moments);
   return {
     moments,
-    // A good ending reached through an unsafe decision was partly luck, and should not look perfect.
-    ending: ending.tone === 'good' && overall === 'unsafe' ? { ...ending, tone: 'mixed' } : ending,
-    overall,
+    ending,
+    overall: overallQuality(moments),
     sound: moments.filter((moment) => moment.quality === 'sound').length,
     noticed: moments.reduce((total, moment) => total + moment.noticed.length, 0),
     warnings: moments.reduce(
