@@ -16,6 +16,13 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Until the script has read the learner's preference, a dark device should not flash white. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) body {
+    background: #0c1719;
+  }
+}
+
 body {
   background: var(--canvas);
   color: var(--ink);
@@ -123,9 +130,8 @@ h2:focus {
   *,
   *::before,
   *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

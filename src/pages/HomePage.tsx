@@ -148,6 +148,9 @@ function TopicTable({ insights, statuses }: TopicTableProps) {
         <tbody>
           {topicIds.map((topic) => {
             const { completed, decisions } = insights.byTopic[topic];
+            const inTopic = exercises.filter((exercise) => exercise.topic === topic);
+            const count = (status: ExerciseStatus) =>
+              inTopic.filter((exercise) => statuses.get(exercise.id) === status).length;
             return (
               <tr key={topic}>
                 <th scope="row">
@@ -156,21 +159,21 @@ function TopicTable({ insights, statuses }: TopicTableProps) {
                 <td>
                   <span className="visually-hidden">
                     {completed.hit} of {completed.of} completed
+                    {count('due') > 0 && `, ${count('due')} due again`}
+                    {count('started') > 0 && `, ${count('started')} in progress`}
                   </span>
                   <span className={styles.marks}>
-                    {exercises
-                      .filter((exercise) => exercise.topic === topic)
-                      .map((exercise) => {
-                        const status = statuses.get(exercise.id) ?? 'new';
-                        return (
-                          <span
-                            key={exercise.id}
-                            title={`${exercise.title}: ${statusNames[status].toLowerCase()}`}
-                          >
-                            <StatusMark status={status} />
-                          </span>
-                        );
-                      })}
+                    {inTopic.map((exercise) => {
+                      const status = statuses.get(exercise.id) ?? 'new';
+                      return (
+                        <span
+                          key={exercise.id}
+                          title={`${exercise.title}: ${statusNames[status].toLowerCase()}`}
+                        >
+                          <StatusMark status={status} />
+                        </span>
+                      );
+                    })}
                   </span>
                 </td>
                 <td>

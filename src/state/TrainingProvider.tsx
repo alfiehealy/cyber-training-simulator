@@ -1,36 +1,54 @@
-import type { ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import type { Dispatch, ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { exercises } from '../content/exercises';
 import { gradeAll } from '../engine/insights';
 import { buildDemoState } from './demo';
+import type { Action } from './reducer';
 import { reducer } from './reducer';
+import type { TrainingState } from './schema';
 import { clearDemo, load, loadDemo, onExternalChange, save, saveDemo } from './storage';
 import { TrainingContext } from './training';
 
 export function TrainingProvider({ children }: { children: ReactNode }) {
-  const [initial] = useState(() => {
-    const own = load();
-    const demoState = loadDemo();
-    return { state: demoState ?? own.state, status: own.status, demo: demoState !== undefined };
-  });
-  const [state, dispatch] = useReducer(reducer, initial.state);
-  const [demo, setDemo] = useState(initial.demo);
-  const [storageStatus, setStorageStatus] = useState(initial.status);
+  const [loaded] = useState(load);
+  const [own, dispatchOwn] = useReducer(reducer, loaded.state);
+  const [storageStatus, setStorageStatus] = useState(loaded.status);
+  // The sample record is a separate state, so nothing done to it can reach the learner's own.
+  const [sample, setSample] = useState(loadDemo);
+  const demo = sample !== undefined;
+  const state = sample ?? own;
 
+  const fromAnotherTab = useRef<TrainingState>(undefined);
+  useEffect(
+    () =>
+      onExternalChange((changed) => {
+        fromAnotherTab.current = changed;
+        dispatchOwn({ type: 'replace', state: changed });
+      }),
+    [],
+  );
   useEffect(() => {
-    if (demo) saveDemo(state);
+    // Saving what another tab has just saved could overwrite something newer.
+    if (own === fromAnotherTab.current) return;
     // Whether a save worked can only be known once it has been tried.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    else if (!save(state)) setStorageStatus('unavailable');
-  }, [state, demo]);
+    if (!save(own)) setStorageStatus('unavailable');
+  }, [own]);
 
   useEffect(() => {
-    if (demo) return;
-    return onExternalChange((changed) => dispatch({ type: 'replace', state: changed }));
-  }, [demo]);
+    if (sample) saveDemo(sample);
+  }, [sample]);
 
   const { theme, textSize } = state.preferences;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.text = textSize;
 
@@ -43,15 +61,20 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
     return () => system.removeEventListener('change', apply);
   }, [theme, textSize]);
 
-  const startDemo = useCallback(() => {
-    setDemo(true);
-    dispatch({ type: 'replace', state: buildDemoState(new Date()) });
-  }, []);
+  const dispatch = useMemo<Dispatch<Action>>(
+    () =>
+      demo ? (action) => setSample((current) => current && reducer(current, action)) : dispatchOwn,
+    [demo],
+  );
+
+  const startDemo = useCallback(
+    () => setSample({ ...buildDemoState(new Date()), preferences: own.preferences }),
+    [own.preferences],
+  );
 
   const endDemo = useCallback(() => {
     clearDemo();
-    setDemo(false);
-    dispatch({ type: 'replace', state: load().state });
+    setSample(undefined);
   }, []);
 
   const training = useMemo(
@@ -64,7 +87,7 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
       endDemo,
       storageStatus,
     }),
-    [state, demo, startDemo, endDemo, storageStatus],
+    [state, dispatch, demo, startDemo, endDemo, storageStatus],
   );
 
   return <TrainingContext value={training}>{children}</TrainingContext>;

@@ -50,8 +50,10 @@ test('an exercise can be completed with only the keyboard', async ({ page }) => 
   }
   await expect(report).toBeChecked();
   await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Fairly sure' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('radio', { name: 'Not sure' })).toBeChecked();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Fairly sure' })).toBeChecked();
   await page.keyboard.press('Enter');
 
   await expect(page.getByRole('heading', { name: 'What happened' })).toBeFocused();
@@ -60,9 +62,25 @@ test('an exercise can be completed with only the keyboard', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: '09:04' })).toBeVisible();
 });
 
-test('the result of a decision is announced where the learner is', async ({ page }) => {
+test('focus moves to whatever replaces the control that was used', async ({ page }) => {
   await join(page);
-  await page.goto('/#/exercises/car-park-code/play');
-  await choose(page, /Use the Parkway app/);
-  await expect(page.getByRole('radio')).toHaveCount(0);
+  await page.getByRole('button', { name: 'See an example with sample data' }).press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  await page.getByRole('button', { name: 'Leave the demonstration' }).press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+
+  await page.goto('/#/exercises/payslip-notice/play');
+  await page.getByRole('button', { name: 'Search the intranet' }).press('Enter');
+  await expect(page.getByText('Nothing about a People portal').locator('..')).toBeFocused();
+  await choose(page, /Use the Report button/);
+  await page.getByRole('button', { name: 'Continue' }).press('Enter');
+  await expect(page.getByText('Dele, who manages the operations team').locator('..')).toBeFocused();
+
+  await page.goto('/#/exercises/monday-inbox/play');
+  await page.getByRole('button', { name: /^Report as suspicious/ }).press('Enter');
+  await expect(page.getByRole('heading', { name: 'Dealt with' }).locator('..')).toBeFocused();
+  await page.getByRole('button', { name: 'Change this decision' }).press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'What will you do with this one?' }).locator('..'),
+  ).toBeFocused();
 });

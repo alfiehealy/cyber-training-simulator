@@ -1,4 +1,4 @@
-import { createHashRouter, Navigate, Outlet, RouterProvider } from 'react-router';
+import { createHashRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router';
 import { DebriefPage } from '../pages/DebriefPage';
 import { ErrorPage, NotFoundPage } from '../pages/ErrorPage';
 import { ExercisePage } from '../pages/ExercisePage';
@@ -11,43 +11,34 @@ import { SettingsPage } from '../pages/SettingsPage';
 import { WelcomePage } from '../pages/WelcomePage';
 import { TrainingProvider } from '../state/TrainingProvider';
 import { useTraining } from '../state/training';
-import { AppShell } from './AppShell';
+import { AppShell, bare } from './AppShell';
+import { StartupError } from './StartupError';
 
 function RequireWelcome() {
   const { state } = useTraining();
-  return state.profile.welcomed ? <Outlet /> : <Navigate to="/welcome" replace />;
+  const { pathname, search } = useLocation();
+  if (state.profile.welcomed) return <Outlet />;
+  return <Navigate to="/welcome" replace state={{ from: pathname + search }} />;
 }
 
 const router = createHashRouter([
   {
+    element: <AppShell />,
     errorElement: <ErrorPage />,
     children: [
-      {
-        element: <AppShell bare />,
-        children: [
-          { path: '/welcome', element: <WelcomePage /> },
-          {
-            element: <RequireWelcome />,
-            children: [{ path: '/exercises/:exerciseId/play', element: <PlayPage /> }],
-          },
-        ],
-      },
+      { path: '/welcome', element: <WelcomePage />, handle: bare },
       {
         element: <RequireWelcome />,
         children: [
-          {
-            element: <AppShell />,
-            children: [
-              { path: '/', element: <HomePage /> },
-              { path: '/exercises', element: <LibraryPage /> },
-              { path: '/exercises/:exerciseId', element: <ExercisePage /> },
-              { path: '/results/:attemptId', element: <DebriefPage /> },
-              { path: '/progress', element: <ProgressPage /> },
-              { path: '/guidance', element: <GuidancePage /> },
-              { path: '/settings', element: <SettingsPage /> },
-              { path: '*', element: <NotFoundPage /> },
-            ],
-          },
+          { path: '/', element: <HomePage /> },
+          { path: '/exercises', element: <LibraryPage /> },
+          { path: '/exercises/:exerciseId', element: <ExercisePage /> },
+          { path: '/exercises/:exerciseId/play', element: <PlayPage />, handle: bare },
+          { path: '/results/:attemptId', element: <DebriefPage /> },
+          { path: '/progress', element: <ProgressPage /> },
+          { path: '/guidance', element: <GuidancePage /> },
+          { path: '/settings', element: <SettingsPage /> },
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
     ],
@@ -56,8 +47,10 @@ const router = createHashRouter([
 
 export function App() {
   return (
-    <TrainingProvider>
-      <RouterProvider router={router} />
-    </TrainingProvider>
+    <StartupError>
+      <TrainingProvider>
+        <RouterProvider router={router} />
+      </TrainingProvider>
+    </StartupError>
   );
 }

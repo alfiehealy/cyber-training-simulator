@@ -1,9 +1,9 @@
 import type { FormEvent } from 'react';
 import { useCallback, useId, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { Button } from '../components/Button';
 import { Choice } from '../components/Choice';
-import { focusOptions } from '../components/focus';
+import { focusOptions } from '../content/labels';
 import { Logo } from '../components/Logo';
 import { usePageTitle } from '../components/usePageTitle';
 import { config } from '../config';
@@ -15,6 +15,7 @@ import styles from './WelcomePage.module.css';
 export function WelcomePage() {
   const { state, dispatch, startDemo } = useTraining();
   const navigate = useNavigate();
+  const { from } = (useLocation().state ?? {}) as { from?: string };
   const nameId = useId();
   const [name, setName] = useState(state.profile.name);
   const [focus, setFocus] = useState(state.profile.focus);
@@ -23,7 +24,7 @@ export function WelcomePage() {
   const begin = (event: FormEvent) => {
     event.preventDefault();
     dispatch({ type: 'profile', profile: { name: name.trim(), focus, welcomed: true } });
-    void navigate('/');
+    void navigate(from ?? '/');
   };
 
   const explore = () => {

@@ -7,7 +7,6 @@ function contentSecurityPolicy(): Plugin {
   const policy = [
     "default-src 'self'",
     "img-src 'self' data:",
-    "font-src 'self' data:",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

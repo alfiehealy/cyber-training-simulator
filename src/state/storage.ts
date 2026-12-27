@@ -16,6 +16,23 @@ export function parseTrainingState(text: string): TrainingState | undefined {
   }
 }
 
+export function readRecord(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function clearRecord(): void {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Storage is out of reach, so there is nothing saved to clear.
+  }
+  clearDemo();
+}
+
 export function load(): { state: TrainingState; status: StorageStatus } {
   let stored: string | null;
   try {

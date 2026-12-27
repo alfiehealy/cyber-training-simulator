@@ -80,12 +80,15 @@ describe('examining a screen', () => {
 });
 
 describe('reviewing a screen', () => {
-  it('numbers the evidence and leads to its note', async () => {
+  it('numbers the evidence that has something to say, and leads to its note', async () => {
     const marking: Marking = {
       mode: 'review',
       active: undefined,
       onActivate: vi.fn(),
-      annotations: new Map([['one-link', { number: 1, kind: 'missed', noteId: 'note' }]]),
+      annotations: new Map([
+        ['one-link', { kind: 'missed', note: { number: 1, id: 'note' } }],
+        ['one-line', { kind: 'marked' }],
+      ]),
     };
     render(
       <>
@@ -95,8 +98,8 @@ describe('reviewing a screen', () => {
         </p>
       </>,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Note 1: you missed this' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Note 1: You missed this' }));
     expect(screen.getByText('The note')).toHaveFocus();
-    expect(screen.queryByRole('button', { name: 'Sender' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 });

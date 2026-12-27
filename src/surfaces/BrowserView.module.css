@@ -37,6 +37,7 @@
 
 .page {
   display: grid;
+  align-content: start;
   justify-items: center;
   padding: 2.25rem 1.25rem 2.5rem;
   background: var(--sim-chrome);

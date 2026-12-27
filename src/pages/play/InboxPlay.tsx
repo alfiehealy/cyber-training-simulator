@@ -21,8 +21,8 @@ import {
 import { ExamineSurface } from '../../surfaces/SurfaceView';
 import { MarkTally } from './MarkTally';
 import styles from './Play.module.css';
-import type { PlayProps } from './PlayPage';
-import { PlayHeader } from './PlayPage';
+import type { PlayProps } from './PlayHeader';
+import { PlayHeader } from './PlayHeader';
 
 const triage = [
   { value: 'act', icon: CheckIcon, detail: 'Read it, reply or do what it asks' },
@@ -39,15 +39,25 @@ export function InboxPlay({ exercise, session, onChange, onFinish }: PlayProps<I
   const answer = session.answers[session.current];
   const handled = Object.keys(session.answers).length;
   const next = nextUnanswered(session);
-  const panel = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const listed = useRef<HTMLButtonElement>(null);
+  const verdict = useRef<HTMLDivElement>(null);
   const { current } = session;
-  const shown = useRef(current);
+  const decided = answer !== undefined;
+  const shown = useRef({ current, decided });
 
+  // The buttons that were just pressed are gone, so focus moves to whatever replaced them.
   useEffect(() => {
-    if (shown.current === current) return;
-    shown.current = current;
-    panel.current?.focus({ preventScroll: true });
-  }, [current]);
+    const before = shown.current;
+    shown.current = { current, decided };
+    if (before.current !== current) {
+      listed.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      window.scrollTo(0, 0);
+      stage.current?.focus({ preventScroll: true });
+    } else if (before.decided !== decided) {
+      verdict.current?.focus();
+    }
+  }, [current, decided]);
 
   const toggle = useCallback(
     (segment: string) => onChange(toggleMark(session, segment)),
@@ -73,6 +83,7 @@ export function InboxPlay({ exercise, session, onChange, onFinish }: PlayProps<I
               return (
                 <li key={id}>
                   <button
+                    ref={id === current ? listed : undefined}
                     type="button"
                     className={`${styles.messageButton} ${label ? styles.handled : ''}`}
                     aria-current={id === session.current ? 'true' : undefined}
@@ -105,7 +116,14 @@ export function InboxPlay({ exercise, session, onChange, onFinish }: PlayProps<I
           </ol>
         </nav>
         <div className={styles.stage}>
-          <div key={message.id} className={styles.stageInner}>
+          <div
+            key={message.id}
+            ref={stage}
+            role="group"
+            aria-label={`From ${message.surface.from.text}: ${message.surface.subject.text}`}
+            tabIndex={-1}
+            className={styles.stageInner}
+          >
             <ExamineSurface
               surface={message.surface}
               label="Open message"
@@ -116,8 +134,8 @@ export function InboxPlay({ exercise, session, onChange, onFinish }: PlayProps<I
           </div>
         </div>
         <section className={styles.panel} aria-label="Your decision">
-          <div ref={panel} tabIndex={-1} className={styles.situation}>
-            <h2>What will you do with this one?</h2>
+          <div ref={verdict} tabIndex={-1} className={styles.verdictHead}>
+            <h2>{answer ? 'Dealt with' : 'What will you do with this one?'}</h2>
             <p className={styles.aside}>
               From {message.surface.from.text}: {message.surface.subject.text}
             </p>

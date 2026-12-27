@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test as base } from '@playwright/test';
+import { findExercise } from '../../src/content/exercises';
 
 /** Fails any test during which the page logs a problem or contacts another host. */
 export const test = base.extend<{ clean: void }>({
@@ -40,7 +41,8 @@ export async function openDemo(page: Page) {
 
 export async function choose(page: Page, option: string | RegExp, sureness = 'Fairly sure') {
   await page.getByRole('radio', { name: option }).check();
-  await page.getByRole('button', { name: sureness, exact: true }).click();
+  await page.getByRole('radio', { name: sureness, exact: true }).check();
+  await page.getByRole('button', { name: 'Confirm decision' }).click();
   await expect(page.getByRole('heading', { name: 'What happened' })).toBeFocused();
 }
 
@@ -64,7 +66,16 @@ export async function openAt(page: Page, exerciseId: string, screen: string) {
     },
     [exerciseId, screen],
   );
-  await page.goto(`/#/exercises/${exerciseId}/play`);
+  // Loaded before going there, or the page would begin a session of its own in place of this one.
   await page.reload();
-  await expect(page.getByRole('region', { name: 'Your decision' })).toBeVisible();
+  await page.goto(`/#/exercises/${exerciseId}/play`);
+
+  const exercise = findExercise(exerciseId)!;
+  if (exercise.kind === 'scenario') {
+    const { situation } = exercise.steps[screen]!;
+    await expect(page.getByText(situation, { exact: true })).toBeVisible();
+  } else {
+    const { surface } = exercise.messages.find((message) => message.id === screen)!;
+    await expect(page.getByRole('group', { name: surface.subject.text })).toBeVisible();
+  }
 }

@@ -180,10 +180,12 @@
 }
 
 .state {
+  display: inline-block;
   margin-inline-start: var(--space-2);
   color: var(--ink-2);
   font-size: var(--text-sm);
   font-weight: 400;
+  white-space: nowrap;
 }
 
 .stateMissed {
@@ -207,6 +209,12 @@
   color: var(--ink);
   font-family: var(--font-mono);
   overflow-wrap: anywhere;
+}
+
+.ordinary {
+  margin-top: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
 }
 
 .checked {

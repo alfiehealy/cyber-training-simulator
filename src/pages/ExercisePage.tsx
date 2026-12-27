@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Button, ButtonLink } from '../components/Button';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { formatDate, plural } from '../components/format';
-import { levelNames } from '../components/levels';
+import { levelNames } from '../content/labels';
 import { Preview } from '../components/Preview';
 import { QualityLabel } from '../components/QualityLabel';
 import { usePageTitle } from '../components/usePageTitle';
@@ -11,6 +11,7 @@ import { findExercise } from '../content/exercises';
 import { organisation } from '../content/organisation';
 import { topics } from '../content/topics';
 import type { Exercise } from '../content/types';
+import { unfinishedSession } from '../engine/session';
 import { useTraining } from '../state/training';
 import { NotFoundPage } from './ErrorPage';
 import styles from './ExercisePage.module.css';
@@ -27,7 +28,8 @@ function Briefing({ exercise }: { exercise: Exercise }) {
   const [confirming, setConfirming] = useState(false);
   usePageTitle(exercise.title);
 
-  const session = state.sessions[exercise.id];
+  const session = unfinishedSession(exercise, state.sessions);
+  const outdated = !session && exercise.id in state.sessions;
   const previous = graded.filter((entry) => entry.exercise.id === exercise.id);
   const { learner, name, description } = organisation;
   const play = `/exercises/${exercise.id}/play`;
@@ -71,6 +73,11 @@ function Briefing({ exercise }: { exercise: Exercise }) {
             </Button>
           )}
         </div>
+        {outdated && (
+          <p className={styles.note}>
+            This exercise has been revised since you began it, so it starts from the beginning.
+          </p>
+        )}
         <p className={styles.note}>
           The company, its people and every address are fictional. All web addresses here end in
           .example, so that ending is never a clue.

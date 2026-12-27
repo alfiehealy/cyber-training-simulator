@@ -1,5 +1,6 @@
 .place {
   display: grid;
+  align-content: center;
   justify-items: center;
   gap: 1.25rem;
   padding: 2rem 1rem;
@@ -7,6 +8,8 @@
 }
 
 .sign {
+  --unsafe: #ffb3a8;
+
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0 1.5rem;
@@ -41,6 +44,8 @@
 }
 
 .sticker {
+  --unsafe: #ab2a1c;
+
   display: grid;
   gap: 0.5rem;
   align-self: center;

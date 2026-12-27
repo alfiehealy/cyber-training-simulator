@@ -6,6 +6,12 @@
   padding-block: var(--space-6);
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 .standalone {
   margin-inline: auto;
   padding: var(--space-8) var(--space-5);

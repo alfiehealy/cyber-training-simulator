@@ -5,7 +5,7 @@ import { Button } from '../components/Button';
 import { Choice } from '../components/Choice';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { datedFilename, download } from '../components/download';
-import { focusOptions } from '../components/focus';
+import { focusOptions } from '../content/labels';
 import { plural } from '../components/format';
 import { usePageTitle } from '../components/usePageTitle';
 import type { TrainingState } from '../state/schema';
@@ -16,7 +16,7 @@ import styles from './SettingsPage.module.css';
 const MAX_IMPORT_BYTES = 2_000_000;
 
 export function SettingsPage() {
-  const { state, dispatch } = useTraining();
+  const { state, dispatch, demo } = useTraining();
   const nameId = useId();
   usePageTitle('Settings');
 
@@ -78,13 +78,22 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <DataSection />
+      {demo ? (
+        <section className={styles.section}>
+          <h2>Your data</h2>
+          <p className={styles.unavailable}>
+            Backups and resetting belong to your own record. Leave the demonstration to use them.
+          </p>
+        </section>
+      ) : (
+        <DataSection />
+      )}
     </>
   );
 }
 
 function DataSection() {
-  const { state, dispatch, demo, startDemo } = useTraining();
+  const { state, dispatch, startDemo } = useTraining();
   const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ text: string; problem?: boolean }>();
@@ -144,29 +153,25 @@ function DataSection() {
             />
           </div>
         </div>
-        {message && (
-          <p role="status" className={`${styles.message} ${message.problem ? styles.problem : ''}`}>
-            {message.text}
+        <p role="status" className={`${styles.message} ${message?.problem ? styles.problem : ''}`}>
+          {message?.text}
+        </p>
+        <div className={styles.block}>
+          <h3>Demonstration</h3>
+          <p>
+            Look round with the record of a fictional learner. Your own progress is kept separate
+            and comes back when you leave.
           </p>
-        )}
-        {!demo && (
-          <div className={styles.block}>
-            <h3>Demonstration</h3>
-            <p>
-              Look round with the record of a fictional learner. Your own progress is kept separate
-              and comes back when you leave.
-            </p>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                startDemo();
-                void navigate('/');
-              }}
-            >
-              Show sample data
-            </Button>
-          </div>
-        )}
+          <Button
+            variant="secondary"
+            onClick={() => {
+              startDemo();
+              void navigate('/');
+            }}
+          >
+            Show sample data
+          </Button>
+        </div>
         <div className={styles.block}>
           <h3>Reset progress</h3>
           <p>Deletes your results and unfinished exercises. Your name and display settings stay.</p>
