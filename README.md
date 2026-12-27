@@ -2,6 +2,8 @@
 
 Cyber security training that puts people in front of realistic workplace messages, calls and screens, lets them look closely, and asks what they would do.
 
+[Try it in your browser](https://alfiehealy.github.io/cyber-training-simulator/). There is nothing to install and no account to create.
+
 ![A debrief. The email the learner saw is shown again with numbered notes on what they noticed and what they missed.](docs/screenshots/debrief.png)
 
 ## Why it exists
@@ -98,6 +100,8 @@ The content tests will tell you if a story has a dead end, a note points at some
 ## Data and privacy
 
 Everything stays in the browser's local storage. There are no accounts, cookies or trackers, and the production build carries a content security policy that blocks requests to any other host. Clearing the browser's site data deletes the record, so save a backup first if it matters.
+
+The online demo is hosted on GitHub Pages, and GitHub [logs the IP addresses of visitors](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
 
 Every company, person, address and message is invented. Addresses use the reserved `.example` domain, phone numbers come from the ranges Ofcom sets aside for drama, links go nowhere, and nothing typed is ever collected.
 
