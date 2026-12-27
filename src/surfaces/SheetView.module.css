@@ -1,0 +1,60 @@
+.file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--sim-line);
+  font-weight: 600;
+}
+
+.scroll {
+  min-height: 19rem;
+  overflow-x: auto;
+}
+
+.table {
+  min-width: 46rem;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--sim-line);
+  border-top: 0;
+  text-align: start;
+  vertical-align: top;
+}
+
+.table th {
+  background: var(--sim-chrome);
+  font-weight: 600;
+}
+
+.table th:first-child,
+.table td:first-child {
+  border-inline-start: 0;
+}
+
+.more {
+  padding: 0.75rem 1rem;
+  color: var(--sim-ink-2);
+  font-size: 0.8125rem;
+}
+
+.tabs {
+  display: flex;
+  border-top: 1px solid var(--sim-line);
+  background: var(--sim-chrome);
+}
+
+.tabs li {
+  padding: 0.5rem 1rem;
+  border-inline-end: 1px solid var(--sim-line);
+  font-size: 0.875rem;
+}
+
+.tabs li:first-child {
+  background: var(--sim-window);
+  font-weight: 600;
+}

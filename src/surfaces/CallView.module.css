@@ -1,0 +1,78 @@
+.call {
+  display: grid;
+  grid-template-columns: 13rem 1fr;
+  min-height: 24rem;
+}
+
+.caller {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.375rem;
+  padding: 1.5rem 1rem;
+  background: #1c2a38;
+  color: #f3f6f9;
+  text-align: center;
+}
+
+.handset {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 0.625rem;
+  border-radius: 50%;
+  background: #33475b;
+}
+
+.name {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.number {
+  color: #c9d4df;
+  font-variant-numeric: tabular-nums;
+}
+
+.transcript {
+  display: grid;
+  gap: 1.125rem;
+  align-content: center;
+  padding: 1.75rem;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr;
+  gap: 0.75rem;
+  font-size: 1.0625rem;
+}
+
+.speaker {
+  padding-top: 0.125rem;
+  color: var(--sim-ink-2);
+  font-size: 0.8125rem;
+}
+
+.mine {
+  color: var(--sim-ink-2);
+}
+
+@media (max-width: 40rem) {
+  .call {
+    grid-template-columns: 1fr;
+  }
+
+  .caller {
+    padding-block: 1.125rem;
+  }
+
+  .handset {
+    display: none;
+  }
+
+  .transcript {
+    padding: 1.25rem 1rem;
+  }
+}

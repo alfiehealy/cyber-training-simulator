@@ -1,0 +1,97 @@
+.segment {
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  overflow-wrap: anywhere;
+  /* Keeps neighbouring lines far enough apart to be separate targets, however small the text. */
+  line-height: max(1em, 1.5rem);
+}
+
+.examine {
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  transition: background-color var(--fast);
+}
+
+.examine:hover {
+  background: color-mix(in srgb, var(--marker) 32%, transparent);
+}
+
+.examine:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.marked,
+.marked:hover {
+  background: var(--marker);
+  color: var(--on-marker);
+}
+
+.locked {
+  cursor: default;
+}
+
+.link {
+  color: var(--sim-link);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.marked.link {
+  color: var(--on-marker);
+}
+
+.noticed {
+  background: var(--marker);
+  color: var(--on-marker);
+}
+
+.missed {
+  background: transparent;
+  color: inherit;
+  text-decoration: underline wavy var(--unsafe) 1.5px;
+  text-underline-offset: 0.28em;
+}
+
+.reassurance {
+  background: var(--sound-soft);
+  color: inherit;
+}
+
+.markedOther {
+  background: var(--marker-soft);
+  color: inherit;
+}
+
+.active {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.pin {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-inline: 0.3rem 0.1rem;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: 0.1em;
+}
+
+.pin:hover {
+  background: var(--action);
+}

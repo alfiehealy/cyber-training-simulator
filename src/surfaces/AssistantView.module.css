@@ -1,0 +1,57 @@
+.product {
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--sim-line);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.notice {
+  padding: 0.5rem 1.25rem;
+  background: var(--sim-notice);
+  color: var(--sim-notice-ink);
+  font-size: 0.875rem;
+}
+
+.exchange {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem;
+}
+
+.turn {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 40rem;
+}
+
+.label {
+  color: var(--sim-ink-2);
+  font-size: 0.8125rem;
+}
+
+.body {
+  display: grid;
+  gap: 0.625rem;
+  font-size: 1rem;
+}
+
+.me .body,
+.document .body {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--sim-line);
+  border-radius: 6px;
+}
+
+.me .body {
+  background: var(--sim-bubble);
+}
+
+.document {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.document .label {
+  width: 100%;
+}

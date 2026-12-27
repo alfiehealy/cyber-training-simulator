@@ -1,0 +1,78 @@
+.place {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 2rem 1rem;
+  background: var(--sim-chrome);
+}
+
+.sign {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1.5rem;
+  width: min(35rem, 100%);
+  padding: 1.5rem 1.625rem 1.625rem;
+  border: 3px solid #f5f7f8;
+  border-radius: 10px;
+  outline: 2px solid #1f4c7d;
+  background: #1f4c7d;
+  color: #ffffff;
+}
+
+.operator {
+  grid-column: 1 / -1;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid #7f9dbd;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.heading {
+  margin-top: 1rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.details {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 0.875rem;
+}
+
+.sticker {
+  display: grid;
+  gap: 0.5rem;
+  align-self: center;
+  justify-items: center;
+  width: 9.25rem;
+  padding: 0.75rem;
+  background: #ffffff;
+  color: #14181c;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 35%);
+  transform: rotate(-2.2deg);
+}
+
+.sticker svg {
+  width: 100%;
+  height: auto;
+}
+
+.condition {
+  max-width: 35rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 40rem) {
+  .sign {
+    grid-template-columns: 1fr;
+  }
+
+  .sticker {
+    margin-top: 1.25rem;
+    justify-self: center;
+  }
+}
