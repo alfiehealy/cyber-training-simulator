@@ -1,0 +1,18 @@
+.preview {
+  position: relative;
+  max-height: var(--preview-height, 30rem);
+  overflow: hidden;
+  padding: var(--space-6) var(--space-6) 0;
+  background: var(--sim-desk);
+}
+
+.preview > * {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+@media (max-width: 40rem) {
+  .preview {
+    padding: var(--space-4) var(--space-4) 0;
+  }
+}
